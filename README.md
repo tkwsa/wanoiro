@@ -1,5 +1,9 @@
 # wanoiro
 
+[![License](https://img.shields.io/github/license/tkwsa/wanoiro)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Color samples](https://img.shields.io/website?url=https%3A%2F%2Fwanoiro.tkwsa.dev&label=wanoiro.tkwsa.dev)](https://wanoiro.tkwsa.dev)
+
 A palette of traditional Japanese colors, from the lacquer black of urushi ware to the vermilion of shrine gates.
 
 The colors are grouped into five palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration.

@@ -1,0 +1,42 @@
+{
+  "name": "wanoiro",
+  "version": "0.1.0",
+  "description": "A palette of traditional Japanese colors",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./css": "./dist/wanoiro.css",
+    "./scss": "./dist/_wanoiro.scss",
+    "./json": "./dist/wanoiro.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "color",
+    "palette",
+    "japanese",
+    "traditional-colors",
+    "css",
+    "scss"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "biome check ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,224 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { COLORS, GROUPS, type WanoiroColor, type WanoiroGroup } from "../src/index.ts";
+
+const OUT_DIR = new URL("../dist/", import.meta.url);
+const PREFIX = "wanoiro";
+
+const toCss = (colors: readonly WanoiroColor[]): string =>
+  [
+    ":root {",
+    ...colors.map((c) => `  --${PREFIX}-${c.id}: ${c.hex}; /* ${c.meaning} */`),
+    "}",
+    "",
+  ].join("\n");
+
+const toScss = (colors: readonly WanoiroColor[]): string =>
+  [
+    ...colors.map((c) => `$${PREFIX}-${c.id}: ${c.hex}; // ${c.meaning}`),
+    "",
+    `$${PREFIX}-colors: (`,
+    ...colors.map((c) => `  "${c.id}": $${PREFIX}-${c.id},`),
+    ");",
+    "",
+  ].join("\n");
+
+const toJson = (colors: readonly WanoiroColor[]): string => `${JSON.stringify(colors, null, 2)}\n`;
+
+const rgbOf = (hex: string): readonly [number, number, number] => [
+  Number.parseInt(hex.slice(1, 3), 16),
+  Number.parseInt(hex.slice(3, 5), 16),
+  Number.parseInt(hex.slice(5, 7), 16),
+];
+
+/** Readable text color on the given background (WCAG relative luminance) */
+const textColorFor = (hex: string): string => {
+  const [r, g, b] = rgbOf(hex).map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+  return luminance > 0.179 ? "#1a1a1a" : "#ffffff";
+};
+
+const escapeHtml = (s: string): string =>
+  s
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+const colorEntry = (c: WanoiroColor): string => `
+      <article class="entry" id="${c.id}">
+        <button class="dot" style="background:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.hex}"></button>
+        <div>
+          <h3><code>${c.id}</code> <span class="mean">${escapeHtml(c.meaning)}</span></h3>
+          <p class="codes"><span>${c.hex}</span><span>rgb(${rgbOf(c.hex).join(", ")})</span></p>
+          <p class="sum">${escapeHtml(c.summary)}</p>
+          <p>${escapeHtml(c.usage)}</p>
+        </div>
+      </article>`;
+
+const groupSection = (g: WanoiroGroup, colors: readonly WanoiroColor[]): string => `
+    <section class="group" id="${g.id}">
+      <h2>${escapeHtml(g.name)} <span class="mean">${escapeHtml(g.meaning)}</span></h2>
+      <div class="strip">${colors
+        .map(
+          (c) =>
+            `<button style="background:${c.hex};color:${textColorFor(c.hex)}" data-copy="${c.hex}" aria-label="Copy ${c.hex}"><span>${c.id}</span><span>${c.hex}</span></button>`,
+        )
+        .join("")}</div>
+      <p class="lead">${escapeHtml(g.description)}</p>
+      ${colors.map(colorEntry).join("")}
+    </section>`;
+
+const toPreviewHtml = (version: string): string => `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wanoiro colors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+  VOICE: calm documentation, like a design system reference
+  IDEA: a dye-house swatch book, each palette a page of dyed cloth
+  PICTURE: full-width strip of every color, then one strip per palette
+  COLOUR and TYPE: paper white or ink night, the palette itself is the only colour; Rubik + JetBrains Mono
+  LAYOUT: top bar, title and intro, overview strip, palette sections with entries, usage, footer
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#23272b);--panel:light-dark(#f1efe9,#2b3035);--ink:light-dark(#2a2a2a,#e8e6e1);--mute:light-dark(#6b6a66,#a6a39c);--line:light-dark(#e2dfd7,#3a4046);--accent:light-dark(#165e83,#5fb8c4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+code,.codes{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:var(--accent)}
+header{display:flex;align-items:center;gap:12px;padding:16px max(5vw,16px);border-bottom:1px solid var(--line)}
+.logo{display:flex;gap:3px}.logo i{width:10px;height:22px;border-radius:2px}
+header b{font-size:18px;font-weight:700;letter-spacing:.02em}
+header nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+header nav a{color:var(--mute);text-decoration:none}header nav a:hover{color:var(--ink)}
+main{max-width:960px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 16px;font-weight:700;text-wrap:balance}
+h2{font-size:28px;margin:0 0 16px;font-weight:700;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
+h2 .mean{font-size:17px}
+h3{font-size:17px;margin:0;font-weight:500;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+h3 code{font-size:16px;font-weight:500}
+.intro{font-size:17px;max-width:68ch}
+.note{border-left:4px solid var(--accent);background:var(--panel);padding:12px 16px;border-radius:0 6px 6px 0;margin:24px 0;font-size:15px}
+.overview{display:grid;grid-template-columns:repeat(${COLORS.length},minmax(0,1fr));height:96px;border-radius:8px;overflow:hidden;margin:32px 0 8px}
+.overview button{border:0;padding:0;cursor:pointer;transition:transform .2s}
+.overview button:hover,.overview button:focus-visible{transform:scaleY(1.08)}
+.legend{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:48px}
+.legend a{color:inherit}
+.group{padding-top:40px;border-top:1px solid var(--line);margin-top:40px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:20px}
+.strip button{border:0;border-radius:6px;min-height:110px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;font:500 14px/1.4 "JetBrains Mono",monospace;cursor:pointer}
+.strip button span+span{opacity:.8;font-weight:400;font-size:13px}
+.lead{max-width:68ch;color:var(--mute);margin:0 0 24px}
+.entry{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border-bottom:0}
+.dot{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
+.mean{color:var(--mute);font-size:15px;font-weight:400}
+.codes{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:2px 0 6px}
+.entry p{margin:0 0 4px;max-width:68ch}
+.sum{font-weight:500}
+pre{background:var(--panel);border-radius:6px;padding:16px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",monospace;margin:0 0 16px}
+.usage h3{margin:24px 0 8px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+footer{max-width:960px;margin:0 auto;padding:24px max(5vw,16px) 48px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media(max-width:600px){.overview{grid-template-columns:repeat(${Math.ceil(COLORS.length / 2)},minmax(0,1fr));height:120px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}header nav{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">${["aiiro", "shuiro", "yamabukiiro", "asagiiro"]
+    .map((id) => `<i style="background:${COLORS.find((c) => c.id === id)?.hex ?? ""}"></i>`)
+    .join("")}</span>
+  <b>wanoiro</b>
+  <nav>${GROUPS.map((g) => `<a href="#${g.id}">${g.name}</a>`).join("")}<a href="#usage">Usage</a></nav>
+</header>
+<main>
+  <h1>Colors and Palettes</h1>
+  <p class="intro">wanoiro is a palette of ${COLORS.length} traditional Japanese colors, from the ink of a calligrapher's brush to the vermilion of shrine gates. The colors are grouped into ${GROUPS.length} palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration.</p>
+  <p class="note"><strong>This is a living document.</strong> wanoiro is in an early stage (version ${version}). Color values and usage guidelines may change before 1.0.</p>
+  <p class="intro">Each color is named by its romanized traditional name, such as <code>aiiro</code> for indigo. The usage notes are recommendations, not rules. Click any swatch to copy its hex value.</p>
+  <div class="overview">${COLORS.map(
+    (c) =>
+      `<button style="background:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}" title="${c.id} ${c.hex}"></button>`,
+  ).join("")}</div>
+  <p class="legend">${GROUPS.map(
+    (g) =>
+      `<a href="#${g.id}">${g.name}: ${COLORS.filter((c) => c.group === g.id).length} colors</a>`,
+  ).join("")}</p>
+  ${GROUPS.map((g) =>
+    groupSection(
+      g,
+      COLORS.filter((c) => c.group === g.id),
+    ),
+  ).join("")}
+  <section class="group usage" id="usage">
+    <h2>Usage</h2>
+    <p class="lead">Every format is generated from a single source, so the values are always the same.</p>
+    <h3>CSS custom properties</h3>
+    <pre><code>@import "wanoiro/css";
+
+.button {
+  background: var(--wanoiro-shuiro);
+  color: var(--wanoiro-sumiiro);
+}</code></pre>
+    <h3>SCSS</h3>
+    <pre><code>@use "wanoiro/scss" as *;
+
+.link { color: $wanoiro-asagiiro; }</code></pre>
+    <h3>JavaScript / TypeScript</h3>
+    <pre><code>import { PALETTE, COLORS } from "wanoiro";
+
+PALETTE.aiiro; // "${COLORS.find((c) => c.id === "aiiro")?.hex ?? ""}"</code></pre>
+  </section>
+</main>
+<footer>wanoiro v${version}. Released under the MIT License.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+  const toast = document.getElementById("toast");
+  let timer = 0;
+  const show = (text) => {
+    toast.textContent = text;
+    toast.classList.add("on");
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove("on"), 1400);
+  };
+  document.addEventListener("click", async (e) => {
+    const el = e.target.closest("[data-copy]");
+    if (!el) return;
+    const value = el.dataset.copy;
+    try {
+      await navigator.clipboard.writeText(value);
+      show("Copied " + value);
+    } catch {
+      show(value);
+    }
+  });
+}
+</script>
+</body>
+</html>
+`;
+
+const pkg: { version: string } = JSON.parse(
+  await readFile(new URL("../package.json", import.meta.url), "utf8"),
+);
+
+await mkdir(OUT_DIR, { recursive: true });
+await Promise.all([
+  writeFile(new URL(`${PREFIX}.css`, OUT_DIR), toCss(COLORS)),
+  writeFile(new URL(`_${PREFIX}.scss`, OUT_DIR), toScss(COLORS)),
+  writeFile(new URL(`${PREFIX}.json`, OUT_DIR), toJson(COLORS)),
+  writeFile(new URL("preview.html", OUT_DIR), toPreviewHtml(pkg.version)),
+]);
+console.log(`Generated ${COLORS.length} colors into dist/`);

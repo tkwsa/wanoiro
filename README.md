@@ -1,5 +1,7 @@
 # wanoiro
 
+[![npm version](https://img.shields.io/npm/v/wanoiro?logo=npm)](https://www.npmjs.com/package/wanoiro)
+[![npm downloads](https://img.shields.io/npm/dm/wanoiro)](https://www.npmjs.com/package/wanoiro)
 [![License](https://img.shields.io/github/license/tkwsa/wanoiro)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Color samples](https://img.shields.io/website?url=https%3A%2F%2Fwanoiro.tkwsa.dev&label=wanoiro.tkwsa.dev)](https://wanoiro.tkwsa.dev)

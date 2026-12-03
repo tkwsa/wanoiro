@@ -18,8 +18,6 @@ The colors are grouped into five palettes by role, each named after a scene from
 
 Each color is named by its romanized traditional name, such as `aiiro` for indigo. Hex values, meanings and usage notes for every color are in [`src/index.ts`](src/index.ts).
 
-Hex values follow [Wairo Daijiten](https://www.colordic.org/w), a reference of traditional Japanese colors. Where its name differs from ours, `sumiiro` is listed there as Sumi, `beniiro` as Kurenai and `kinari` as Kinariiro.
-
 ## Usage
 
 The CSS and SCSS paths below are resolved through the package `exports`, which bundlers such as Vite and webpack support. With the plain Sass compiler, use `@use "pkg:wanoiro/scss"` together with `NodePackageImporter`.

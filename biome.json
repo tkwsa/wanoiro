@@ -1,4 +1,4 @@
 {
-  "files": { "includes": ["**", "!dist", "!node_modules"] },
+  "files": { "includes": ["**", "!dist", "!site", "!node_modules"] },
   "formatter": { "indentStyle": "space", "lineWidth": 100 }
 }

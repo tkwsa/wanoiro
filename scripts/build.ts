@@ -98,7 +98,7 @@ const groupSection = (g: WanoiroGroup, colors: readonly WanoiroColor[]): string 
       ${colors.map(colorEntry).join("")}
     </section>`;
 
-const toPreviewHtml = (version: string): string => `<!DOCTYPE html>
+const toSiteHtml = (version: string): string => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -242,6 +242,6 @@ await Promise.all([
   writeFile(new URL(`${PREFIX}.css`, OUT_DIR), toCss(COLORS)),
   writeFile(new URL(`_${PREFIX}.scss`, OUT_DIR), toScss(COLORS)),
   writeFile(new URL(`${PREFIX}.json`, OUT_DIR), toJson(COLORS)),
-  writeFile(new URL("index.html", SITE_DIR), toPreviewHtml(pkg.version)),
+  writeFile(new URL("index.html", SITE_DIR), toSiteHtml(pkg.version)),
 ]);
 console.log(`Generated ${COLORS.length} colors into dist/ and site/`);

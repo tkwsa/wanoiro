@@ -104,8 +104,8 @@ const brushMask = (shape: keyof typeof BRUSH_SHAPES, seed: number): string => {
 const brushCss = (): string =>
   Array.from({ length: BRUSH_VARIANTS }, (_, i) =>
     [
-      `.strip .b${i}{-webkit-mask-image:${brushMask("stroke", i + 1)};mask-image:${brushMask("stroke", i + 1)}}`,
-      `.dot.b${i}{-webkit-mask-image:${brushMask("dab", i + 11)};mask-image:${brushMask("dab", i + 11)}}`,
+      `.strip .b${i}{--mask:${brushMask("stroke", i + 1)}}`,
+      `.dot.b${i}{--mask:${brushMask("dab", i + 11)}}`,
     ].join("\n"),
   ).join("\n");
 
@@ -113,7 +113,7 @@ const brushClass = (index: number): string => `b${index % BRUSH_VARIANTS}`;
 
 const colorEntry = (c: WanoiroColor, index: number): string => `
       <article class="entry" id="${c.id}">
-        <button class="dot ${brushClass(index)}" style="background:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}"></button>
+        <button class="dot ${brushClass(index)}" style="--c:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}"></button>
         <div>
           <h3><code>${c.id}</code> <span class="mean">${escapeHtml(c.meaning)}</span></h3>
           <p class="codes"><span>${c.hex}</span><span>rgb(${rgbOf(c.hex).join(", ")})</span></p>
@@ -128,7 +128,7 @@ const groupSection = (g: WanoiroGroup, colors: readonly WanoiroColor[]): string 
       <div class="strip">${colors
         .map(
           (c, i) =>
-            `<button class="${brushClass(i)}" style="background:${c.hex};color:${textColorFor(c.hex)}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}"><span>${c.id}</span><span>${c.hex}</span></button>`,
+            `<button class="${brushClass(i)}" style="--c:${c.hex};color:${textColorFor(c.hex)}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}"><span>${c.id}</span><span>${c.hex}</span></button>`,
         )
         .join("")}</div>
       <p class="lead">${escapeHtml(g.description)}</p>
@@ -174,7 +174,10 @@ h3{font-size:17px;margin:0;font-weight:500;display:flex;gap:10px;flex-wrap:wrap;
 h3 code{font-size:16px;font-weight:500}
 .intro{font-size:17px;max-width:68ch}
 .note{border-left:4px solid var(--accent);background:var(--panel);padding:12px 16px;border-radius:0 6px 6px 0;margin:24px 0;font-size:15px}
-.overview{display:grid;grid-template-columns:repeat(${COLORS.length},minmax(0,1fr));height:104px;overflow:hidden;margin:32px 0 8px;-webkit-mask-image:${brushMask("bar", 42)};mask-image:${brushMask("bar", 42)}}
+.overview{display:grid;grid-template-columns:repeat(${COLORS.length},minmax(0,1fr));height:104px;overflow:hidden;margin:32px 0 8px;--mask:${brushMask("bar", 42)}}
+.overview,.strip button::before,.dot::before{-webkit-mask:var(--mask) 0 0/100% 100% no-repeat;mask:var(--mask) 0 0/100% 100% no-repeat}
+.strip button,.dot{position:relative;isolation:isolate;background:none}
+.strip button::before,.dot::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c)}
 .overview button{border:0;padding:0;cursor:pointer;transition:transform .2s}
 .overview button:hover,.overview button:focus-visible{transform:scaleY(1.08)}
 .legend{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:48px}
@@ -184,7 +187,7 @@ h3 code{font-size:16px;font-weight:500}
 .strip button{border:0;min-height:120px;padding:16px 20px 22px 24px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;font:500 14px/1.4 "JetBrains Mono",monospace;cursor:pointer}
 .strip button span+span{opacity:.8;font-weight:400;font-size:13px}
 .lead{max-width:68ch;color:var(--mute);margin:0 0 24px}
-.entry{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.entry{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
 .entry:last-child{border-bottom:0}
 .dot{width:52px;height:48px;border:0;cursor:pointer;padding:0}
 .mean{color:var(--mute);font-size:15px;font-weight:400}

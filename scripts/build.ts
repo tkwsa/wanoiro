@@ -74,16 +74,30 @@ const BRUSH_VARIANTS = 6;
  * An SVG mask that turns a rectangle into a brush mark: rough edges (displacement) and
  * dry-brush streaks where the paint runs out (thresholded noise stretched along the stroke).
  */
-const brushMask = (shape: "stroke" | "dab", seed: number): string => {
-  const body =
-    shape === "stroke"
-      ? "<rect x='14' y='18' width='372' height='164' rx='30' fill='#000' mask='url(#m)'/>"
-      : "<ellipse cx='200' cy='100' rx='182' ry='86' fill='#000' mask='url(#m)'/>";
-  const core =
-    shape === "stroke"
-      ? "<linearGradient id='g'><stop offset='0' stop-color='#fff' stop-opacity='0'/><stop offset='.05' stop-color='#fff'/><stop offset='.72' stop-color='#fff'/><stop offset='.98' stop-color='#fff' stop-opacity='0'/></linearGradient>"
-      : "<radialGradient id='g'><stop offset='.62' stop-color='#fff'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></radialGradient>";
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'><defs>${core}<filter id='r' x='-10%' y='-10%' width='120%' height='120%'><feTurbulence type='fractalNoise' baseFrequency='0.014 0.07' numOctaves='3' seed='${seed}'/><feDisplacementMap in='SourceGraphic' scale='22' xChannelSelector='R' yChannelSelector='G'/></filter><filter id='s' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.006 0.32' numOctaves='2' seed='${seed + 50}'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 9 0 0 0 -4.1'/></filter><mask id='m'><rect width='400' height='200' fill='url(#g)'/><rect width='400' height='200' filter='url(#s)'/></mask></defs><g filter='url(#r)'>${body}</g></svg>`;
+const BRUSH_SHAPES = {
+  /** A card-sized stroke: solid start, dry streaky end */
+  stroke: {
+    width: 400,
+    body: "<rect x='14' y='18' width='372' height='164' rx='30' fill='#000' mask='url(#m)'/>",
+    core: "<linearGradient id='g'><stop offset='0' stop-color='#fff' stop-opacity='0'/><stop offset='.05' stop-color='#fff'/><stop offset='.72' stop-color='#fff'/><stop offset='.98' stop-color='#fff' stop-opacity='0'/></linearGradient>",
+  },
+  /** A long stroke over many colors: rough edges only, so the first and last colors stay visible */
+  bar: {
+    width: 2400,
+    body: "<rect x='8' y='14' width='2384' height='172' rx='40' fill='#000' mask='url(#m)'/>",
+    core: "<linearGradient id='g'><stop offset='0' stop-color='#fff' stop-opacity='.6'/><stop offset='.006' stop-color='#fff'/><stop offset='.994' stop-color='#fff'/><stop offset='1' stop-color='#fff' stop-opacity='.6'/></linearGradient>",
+  },
+  /** A round dab of paint */
+  dab: {
+    width: 400,
+    body: "<ellipse cx='200' cy='100' rx='182' ry='86' fill='#000' mask='url(#m)'/>",
+    core: "<radialGradient id='g'><stop offset='.62' stop-color='#fff'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></radialGradient>",
+  },
+} as const;
+
+const brushMask = (shape: keyof typeof BRUSH_SHAPES, seed: number): string => {
+  const { width, body, core } = BRUSH_SHAPES[shape];
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} 200' preserveAspectRatio='none'><defs>${core}<filter id='r' x='-10%' y='-10%' width='120%' height='120%'><feTurbulence type='fractalNoise' baseFrequency='0.014 0.07' numOctaves='3' seed='${seed}'/><feDisplacementMap in='SourceGraphic' scale='22' xChannelSelector='R' yChannelSelector='G'/></filter><filter id='s' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.006 0.32' numOctaves='2' seed='${seed + 50}'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 9 0 0 0 -4.1'/></filter><mask id='m'><rect width='${width}' height='200' fill='url(#g)'/><rect width='${width}' height='200' filter='url(#s)'/></mask></defs><g filter='url(#r)'>${body}</g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
 
@@ -160,7 +174,7 @@ h3{font-size:17px;margin:0;font-weight:500;display:flex;gap:10px;flex-wrap:wrap;
 h3 code{font-size:16px;font-weight:500}
 .intro{font-size:17px;max-width:68ch}
 .note{border-left:4px solid var(--accent);background:var(--panel);padding:12px 16px;border-radius:0 6px 6px 0;margin:24px 0;font-size:15px}
-.overview{display:grid;grid-template-columns:repeat(${COLORS.length},minmax(0,1fr));height:104px;overflow:hidden;margin:32px 0 8px;-webkit-mask-image:${brushMask("stroke", 42)};mask-image:${brushMask("stroke", 42)}}
+.overview{display:grid;grid-template-columns:repeat(${COLORS.length},minmax(0,1fr));height:104px;overflow:hidden;margin:32px 0 8px;-webkit-mask-image:${brushMask("bar", 42)};mask-image:${brushMask("bar", 42)}}
 .overview button{border:0;padding:0;cursor:pointer;transition:transform .2s}
 .overview button:hover,.overview button:focus-visible{transform:scaleY(1.08)}
 .legend{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:48px}

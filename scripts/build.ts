@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import {
   COLORS,
   GROUPS,
@@ -11,6 +11,22 @@ import {
 const OUT_DIR = new URL("../dist/", import.meta.url);
 const PREFIX = "wanoiro";
 const colorsByGroup = Map.groupBy(COLORS, (c): WanoiroColor["group"] => c.group);
+
+/** Fail the build on malformed data, since ids and hex values are embedded unescaped. */
+const validate = (colors: readonly WanoiroColor[]): void => {
+  const errors = colors.flatMap((c) => [
+    ...(/^[a-z]+$/.test(c.id) ? [] : [`invalid id: ${c.id}`]),
+    ...(/^#[0-9a-f]{6}$/.test(c.hex) ? [] : [`invalid hex for ${c.id}: ${c.hex}`]),
+    ...(c.meaning.includes("*/") ? [`meaning of ${c.id} must not contain "*/"`] : []),
+  ]);
+  for (const key of ["id", "hex"] as const) {
+    const values = colors.map((c) => c[key]);
+    const dups = values.filter((v, i) => values.indexOf(v) !== i);
+    if (dups.length > 0) errors.push(`duplicate ${key}: ${[...new Set(dups)].join(", ")}`);
+  }
+  if (errors.length > 0) throw new Error(`Invalid palette data:\n${errors.join("\n")}`);
+};
+validate(COLORS);
 
 const toCss = (colors: readonly WanoiroColor[]): string =>
   [
@@ -58,7 +74,7 @@ const escapeHtml = (s: string): string =>
 
 const colorEntry = (c: WanoiroColor): string => `
       <article class="entry" id="${c.id}">
-        <button class="dot" style="background:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.hex}"></button>
+        <button class="dot" style="background:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}"></button>
         <div>
           <h3><code>${c.id}</code> <span class="mean">${escapeHtml(c.meaning)}</span></h3>
           <p class="codes"><span>${c.hex}</span><span>rgb(${rgbOf(c.hex).join(", ")})</span></p>
@@ -73,7 +89,7 @@ const groupSection = (g: WanoiroGroup, colors: readonly WanoiroColor[]): string 
       <div class="strip">${colors
         .map(
           (c) =>
-            `<button style="background:${c.hex};color:${textColorFor(c.hex)}" data-copy="${c.hex}" aria-label="Copy ${c.hex}"><span>${c.id}</span><span>${c.hex}</span></button>`,
+            `<button style="background:${c.hex};color:${textColorFor(c.hex)}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}"><span>${c.id}</span><span>${c.hex}</span></button>`,
         )
         .join("")}</div>
       <p class="lead">${escapeHtml(g.description)}</p>
@@ -149,7 +165,7 @@ footer{max-width:960px;margin:0 auto;padding:24px max(5vw,16px) 48px;color:var(-
     .map((id) => `<i style="background:${PALETTE[id]}"></i>`)
     .join("")}</span>
   <b>wanoiro</b>
-  <nav>${GROUPS.map((g) => `<a href="#${g.id}">${g.name}</a>`).join("")}<a href="#usage">Usage</a></nav>
+  <nav>${GROUPS.map((g) => `<a href="#${g.id}">${escapeHtml(g.name)}</a>`).join("")}<a href="#usage">Usage</a></nav>
 </header>
 <main>
   <h1>Colors and Palettes</h1>
@@ -161,7 +177,8 @@ footer{max-width:960px;margin:0 auto;padding:24px max(5vw,16px) 48px;color:var(-
       `<button style="background:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}" title="${c.id} ${c.hex}"></button>`,
   ).join("")}</div>
   <p class="legend">${GROUPS.map(
-    (g) => `<a href="#${g.id}">${g.name}: ${colorsByGroup.get(g.id)?.length ?? 0} colors</a>`,
+    (g) =>
+      `<a href="#${g.id}">${escapeHtml(g.name)}: ${colorsByGroup.get(g.id)?.length ?? 0} colors</a>`,
   ).join("")}</p>
   ${GROUPS.map((g) => groupSection(g, colorsByGroup.get(g.id) ?? [])).join("")}
   <section class="group usage" id="usage">
@@ -217,6 +234,7 @@ const pkg: { version: string } = JSON.parse(
   await readFile(new URL("../package.json", import.meta.url), "utf8"),
 );
 
+await rm(OUT_DIR, { recursive: true, force: true });
 await mkdir(OUT_DIR, { recursive: true });
 await Promise.all([
   writeFile(new URL(`${PREFIX}.css`, OUT_DIR), toCss(COLORS)),

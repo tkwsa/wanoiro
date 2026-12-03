@@ -1,12 +1,5 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import {
-  COLORS,
-  GROUPS,
-  PALETTE,
-  type WanoiroColor,
-  type WanoiroGroup,
-  type WanoiroId,
-} from "../src/index.ts";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { COLORS, GROUPS, PALETTE, type WanoiroColor, type WanoiroGroup } from "../src/index.ts";
 
 const OUT_DIR = new URL("../dist/", import.meta.url);
 /** Static site (the color reference page), deployed separately from the npm package */
@@ -74,9 +67,53 @@ const escapeHtml = (s: string): string =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-const colorEntry = (c: WanoiroColor): string => `
+/** Number of brush mask variants; swatches cycle through them so no two neighbors look alike */
+const BRUSH_VARIANTS = 6;
+
+/**
+ * An SVG mask that turns a rectangle into a brush mark: rough edges (displacement) and
+ * dry-brush streaks where the paint runs out (thresholded noise stretched along the stroke).
+ */
+const BRUSH_SHAPES = {
+  /** A card-sized stroke: solid start, dry streaky end */
+  stroke: {
+    width: 400,
+    body: "<rect x='14' y='18' width='372' height='164' rx='30' fill='#000' mask='url(#m)'/>",
+    core: "<linearGradient id='g'><stop offset='0' stop-color='#fff' stop-opacity='0'/><stop offset='.05' stop-color='#fff'/><stop offset='.72' stop-color='#fff'/><stop offset='.98' stop-color='#fff' stop-opacity='0'/></linearGradient>",
+  },
+  /** A long stroke over many colors: rough edges only, so the first and last colors stay visible */
+  bar: {
+    width: 2400,
+    body: "<rect x='8' y='14' width='2384' height='172' rx='40' fill='#000' mask='url(#m)'/>",
+    core: "<linearGradient id='g'><stop offset='0' stop-color='#fff' stop-opacity='.6'/><stop offset='.006' stop-color='#fff'/><stop offset='.994' stop-color='#fff'/><stop offset='1' stop-color='#fff' stop-opacity='.6'/></linearGradient>",
+  },
+  /** A round dab of paint */
+  dab: {
+    width: 400,
+    body: "<ellipse cx='200' cy='100' rx='182' ry='86' fill='#000' mask='url(#m)'/>",
+    core: "<radialGradient id='g'><stop offset='.62' stop-color='#fff'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></radialGradient>",
+  },
+} as const;
+
+const brushMask = (shape: keyof typeof BRUSH_SHAPES, seed: number): string => {
+  const { width, body, core } = BRUSH_SHAPES[shape];
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} 200' preserveAspectRatio='none'><defs>${core}<filter id='r' x='-10%' y='-10%' width='120%' height='120%'><feTurbulence type='fractalNoise' baseFrequency='0.014 0.07' numOctaves='3' seed='${seed}'/><feDisplacementMap in='SourceGraphic' scale='22' xChannelSelector='R' yChannelSelector='G'/></filter><filter id='s' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.006 0.32' numOctaves='2' seed='${seed + 50}'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 9 0 0 0 -4.1'/></filter><mask id='m'><rect width='${width}' height='200' fill='url(#g)'/><rect width='${width}' height='200' filter='url(#s)'/></mask></defs><g filter='url(#r)'>${body}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+
+const brushCss = (): string =>
+  Array.from({ length: BRUSH_VARIANTS }, (_, i) =>
+    [
+      `.strip .b${i}{--mask:${brushMask("stroke", i + 1)}}`,
+      `.dot.b${i}{--mask:${brushMask("dab", i + 11)}}`,
+    ].join("\n"),
+  ).join("\n");
+
+const brushClass = (index: number): string => `b${index % BRUSH_VARIANTS}`;
+
+const colorEntry = (c: WanoiroColor, index: number): string => `
       <article class="entry" id="${c.id}">
-        <button class="dot" style="background:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}"></button>
+        <button class="dot ${brushClass(index)}" style="--c:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}"></button>
         <div>
           <h3><code>${c.id}</code> <span class="mean">${escapeHtml(c.meaning)}</span></h3>
           <p class="codes"><span>${c.hex}</span><span>rgb(${rgbOf(c.hex).join(", ")})</span></p>
@@ -90,12 +127,12 @@ const groupSection = (g: WanoiroGroup, colors: readonly WanoiroColor[]): string 
       <h2>${escapeHtml(g.name)} <span class="mean">${escapeHtml(g.meaning)}</span></h2>
       <div class="strip">${colors
         .map(
-          (c) =>
-            `<button style="background:${c.hex};color:${textColorFor(c.hex)}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}"><span>${c.id}</span><span>${c.hex}</span></button>`,
+          (c, i) =>
+            `<button class="${brushClass(i)}" style="--c:${c.hex};color:${textColorFor(c.hex)}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}"><span>${c.id}</span><span>${c.hex}</span></button>`,
         )
         .join("")}</div>
       <p class="lead">${escapeHtml(g.description)}</p>
-      ${colors.map(colorEntry).join("")}
+      ${colors.map((c, i) => colorEntry(c, i)).join("")}
     </section>`;
 
 const toSiteHtml = (version: string): string => `<!DOCTYPE html>
@@ -103,7 +140,10 @@ const toSiteHtml = (version: string): string => `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wanoiro colors</title>
+<title>wanoiro</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -122,7 +162,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-u
 code,.codes{font-family:"JetBrains Mono",ui-monospace,monospace}
 a{color:var(--accent)}
 header{display:flex;align-items:center;gap:12px;padding:16px max(5vw,16px);border-bottom:1px solid var(--line)}
-.logo{display:flex;gap:3px}.logo i{width:10px;height:22px;border-radius:2px}
+.logo{width:32px;height:32px;display:block}
 header b{font-size:18px;font-weight:700;letter-spacing:.02em}
 header nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
 header nav a{color:var(--mute);text-decoration:none}header nav a:hover{color:var(--ink)}
@@ -134,19 +174,22 @@ h3{font-size:17px;margin:0;font-weight:500;display:flex;gap:10px;flex-wrap:wrap;
 h3 code{font-size:16px;font-weight:500}
 .intro{font-size:17px;max-width:68ch}
 .note{border-left:4px solid var(--accent);background:var(--panel);padding:12px 16px;border-radius:0 6px 6px 0;margin:24px 0;font-size:15px}
-.overview{display:grid;grid-template-columns:repeat(${COLORS.length},minmax(0,1fr));height:96px;border-radius:8px;overflow:hidden;margin:32px 0 8px}
+.overview{display:grid;grid-template-columns:repeat(${COLORS.length},minmax(0,1fr));height:104px;overflow:hidden;margin:32px 0 8px;--mask:${brushMask("bar", 42)}}
+.overview,.strip button::before,.dot::before{-webkit-mask:var(--mask) 0 0/100% 100% no-repeat;mask:var(--mask) 0 0/100% 100% no-repeat}
+.strip button,.dot{position:relative;isolation:isolate;background:none}
+.strip button::before,.dot::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c)}
 .overview button{border:0;padding:0;cursor:pointer;transition:transform .2s}
 .overview button:hover,.overview button:focus-visible{transform:scaleY(1.08)}
 .legend{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:48px}
 .legend a{color:inherit}
 .group{padding-top:40px;border-top:1px solid var(--line);margin-top:40px}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:20px}
-.strip button{border:0;border-radius:6px;min-height:110px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;font:500 14px/1.4 "JetBrains Mono",monospace;cursor:pointer}
+.strip button{border:0;min-height:120px;padding:16px 20px 22px 24px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;font:500 14px/1.4 "JetBrains Mono",monospace;cursor:pointer}
 .strip button span+span{opacity:.8;font-weight:400;font-size:13px}
 .lead{max-width:68ch;color:var(--mute);margin:0 0 24px}
-.entry{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.entry{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
 .entry:last-child{border-bottom:0}
-.dot{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
+.dot{width:52px;height:48px;border:0;cursor:pointer;padding:0}
 .mean{color:var(--mute);font-size:15px;font-weight:400}
 .codes{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:2px 0 6px}
 .entry p{margin:0 0 4px;max-width:68ch}
@@ -159,13 +202,12 @@ footer{max-width:960px;margin:0 auto;padding:24px max(5vw,16px) 48px;color:var(-
 #toast.on{opacity:1}
 @media(max-width:600px){.overview{grid-template-columns:repeat(${Math.ceil(COLORS.length / 2)},minmax(0,1fr));height:120px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}header nav{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+${brushCss()}
 </style>
 </head>
 <body>
 <header>
-  <span class="logo">${(["aiiro", "shuiro", "yamabukiiro", "asagiiro"] satisfies WanoiroId[])
-    .map((id) => `<i style="background:${PALETTE[id]}"></i>`)
-    .join("")}</span>
+  <img class="logo" src="icon-192.png" width="32" height="32" alt="">
   <b>wanoiro</b>
   <nav>${GROUPS.map((g) => `<a href="#${g.id}">${escapeHtml(g.name)}</a>`).join("")}<a href="#usage">Usage</a></nav>
 </header>
@@ -243,5 +285,6 @@ await Promise.all([
   writeFile(new URL(`_${PREFIX}.scss`, OUT_DIR), toScss(COLORS)),
   writeFile(new URL(`${PREFIX}.json`, OUT_DIR), toJson(COLORS)),
   writeFile(new URL("index.html", SITE_DIR), toSiteHtml(pkg.version)),
+  cp(new URL("../assets/", import.meta.url), SITE_DIR, { recursive: true }),
 ]);
 console.log(`Generated ${COLORS.length} colors into dist/ and site/`);

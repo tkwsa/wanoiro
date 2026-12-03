@@ -1,0 +1,75 @@
+# wanoiro
+
+A palette of traditional Japanese colors, from the lacquer black of urushi ware to the vermilion of shrine gates.
+
+The colors are grouped into five palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration.
+
+> wanoiro is in an early stage. Color values and usage guidelines may change before 1.0.
+
+## Palettes
+
+| Palette  | Meaning                 | Role                                                          | Colors                                                                                            |
+| -------- | ----------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Sumi     | Ink                     | Backgrounds and surfaces in dark designs, text in bright ones | `shikkoku` `tetsukon` `koniro` `sumiiro` `nasukon` `aiiro` `nezumiiro` `rikyunezumi`              |
+| Kasumi   | Spring haze             | Backgrounds and surfaces in bright designs, text in dark ones | `gofuniro` `kinari` `sakurairo` `mizuiro` `fujiiro` `tokiiro` `momoiro`                           |
+| Homura   | Flame                   | Errors, warnings and elements that must stand out             | `beniiro` `hiiro` `shuiro` `daidaiiro` `botaniro` `akaneiro`                                      |
+| Minori   | Harvest                 | Highlights, pending states and warm secondary accents         | `azukiiro` `tanpopoiro` `yamabukiiro` `oudoiro` `kitsuneiro`                                      |
+| Komorebi | Sunlight through leaves | Primary accents, success states and links                     | `ruriiro` `matchairo` `edomurasaki` `asagiiro` `wakakusairo` `uguisuiro` `fukamidori` `sumireiro` |
+
+Each color is named by its romanized traditional name, such as `aiiro` for indigo. Hex values, meanings and usage notes for every color are in [`src/index.ts`](src/index.ts).
+
+## Usage
+
+The CSS and SCSS paths below are resolved through the package `exports`, which bundlers such as Vite and webpack support. With the plain Sass compiler, use `@use "pkg:wanoiro/scss"` together with `NodePackageImporter`.
+
+### CSS custom properties
+
+```css
+@import "wanoiro/css";
+
+.button {
+  background: var(--wanoiro-shuiro);
+  color: var(--wanoiro-shikkoku);
+}
+```
+
+### SCSS
+
+```scss
+@use "wanoiro/scss" as *;
+
+.link {
+  color: $wanoiro-asagiiro;
+}
+```
+
+### JavaScript / TypeScript
+
+```ts
+import { COLORS, GROUPS, PALETTE } from "wanoiro";
+
+PALETTE.aiiro; // "#165e83"
+```
+
+### JSON
+
+```ts
+import colors from "wanoiro/json" with { type: "json" };
+```
+
+## Development
+
+Every format is generated from [`src/index.ts`](src/index.ts), the single source of the palette.
+
+```sh
+pnpm install
+pnpm build      # dist/: JS, type definitions, CSS, SCSS, JSON and preview.html
+pnpm typecheck
+pnpm check      # Biome format and lint
+```
+
+Open `dist/preview.html` in a browser to see every color with its usage notes.
+
+## License
+
+[MIT](LICENSE)

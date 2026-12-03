@@ -1,0 +1,60 @@
+{
+  "name": "wanoiro",
+  "version": "0.1.0",
+  "description": "A palette of traditional Japanese colors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tkwsa/wanoiro.git"
+  },
+  "homepage": "https://github.com/tkwsa/wanoiro#readme",
+  "bugs": {
+    "url": "https://github.com/tkwsa/wanoiro/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./css": "./dist/wanoiro.css",
+    "./scss": "./dist/_wanoiro.scss",
+    "./json": "./dist/wanoiro.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "color",
+    "palette",
+    "japanese",
+    "traditional-colors",
+    "css",
+    "scss"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "biome check .",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22.18",
+      "onFail": "error"
+    }
+  }
+}

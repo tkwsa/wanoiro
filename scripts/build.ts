@@ -1,8 +1,16 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { COLORS, GROUPS, type WanoiroColor, type WanoiroGroup } from "../src/index.ts";
+import {
+  COLORS,
+  GROUPS,
+  PALETTE,
+  type WanoiroColor,
+  type WanoiroGroup,
+  type WanoiroId,
+} from "../src/index.ts";
 
 const OUT_DIR = new URL("../dist/", import.meta.url);
 const PREFIX = "wanoiro";
+const colorsByGroup = Map.groupBy(COLORS, (c): WanoiroColor["group"] => c.group);
 
 const toCss = (colors: readonly WanoiroColor[]): string =>
   [
@@ -32,11 +40,12 @@ const rgbOf = (hex: string): readonly [number, number, number] => [
 
 /** Readable text color on the given background (WCAG relative luminance) */
 const textColorFor = (hex: string): string => {
-  const [r, g, b] = rgbOf(hex).map((v) => {
+  const linear = (v: number): number => {
     const s = v / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  const luminance = 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+  };
+  const [r, g, b] = rgbOf(hex);
+  const luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
   return luminance > 0.179 ? "#1a1a1a" : "#ffffff";
 };
 
@@ -88,7 +97,7 @@ const toPreviewHtml = (version: string): string => `<!DOCTYPE html>
   COLOUR and TYPE: paper white or ink night, the palette itself is the only colour; Rubik + JetBrains Mono
   LAYOUT: top bar, title and intro, overview strip, palette sections with entries, usage, footer
 */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#23272b);--panel:light-dark(#f1efe9,#2b3035);--ink:light-dark(#2a2a2a,#e8e6e1);--mute:light-dark(#6b6a66,#a6a39c);--line:light-dark(#e2dfd7,#3a4046);--accent:light-dark(#165e83,#5fb8c4)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#23272b);--panel:light-dark(#f1efe9,#2b3035);--ink:light-dark(#2a2a2a,#e8e6e1);--mute:light-dark(#6b6a66,#a6a39c);--line:light-dark(#e2dfd7,#3a4046);--accent:light-dark(${PALETTE.aiiro},#5fb8c4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -136,15 +145,15 @@ footer{max-width:960px;margin:0 auto;padding:24px max(5vw,16px) 48px;color:var(-
 </head>
 <body>
 <header>
-  <span class="logo">${["aiiro", "shuiro", "yamabukiiro", "asagiiro"]
-    .map((id) => `<i style="background:${COLORS.find((c) => c.id === id)?.hex ?? ""}"></i>`)
+  <span class="logo">${(["aiiro", "shuiro", "yamabukiiro", "asagiiro"] satisfies WanoiroId[])
+    .map((id) => `<i style="background:${PALETTE[id]}"></i>`)
     .join("")}</span>
   <b>wanoiro</b>
   <nav>${GROUPS.map((g) => `<a href="#${g.id}">${g.name}</a>`).join("")}<a href="#usage">Usage</a></nav>
 </header>
 <main>
   <h1>Colors and Palettes</h1>
-  <p class="intro">wanoiro is a palette of ${COLORS.length} traditional Japanese colors, from the ink of a calligrapher's brush to the vermilion of shrine gates. The colors are grouped into ${GROUPS.length} palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration.</p>
+  <p class="intro">wanoiro is a palette of ${COLORS.length} traditional Japanese colors, from the lacquer black of urushi ware to the vermilion of shrine gates. The colors are grouped into ${GROUPS.length} palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration.</p>
   <p class="note"><strong>This is a living document.</strong> wanoiro is in an early stage (version ${version}). Color values and usage guidelines may change before 1.0.</p>
   <p class="intro">Each color is named by its romanized traditional name, such as <code>aiiro</code> for indigo. Hex values follow <a href="https://www.colordic.org/w">Wairo Daijiten</a>. The usage notes are recommendations, not rules. Click any swatch to copy its hex value.</p>
   <div class="overview">${COLORS.map(
@@ -152,15 +161,9 @@ footer{max-width:960px;margin:0 auto;padding:24px max(5vw,16px) 48px;color:var(-
       `<button style="background:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}" title="${c.id} ${c.hex}"></button>`,
   ).join("")}</div>
   <p class="legend">${GROUPS.map(
-    (g) =>
-      `<a href="#${g.id}">${g.name}: ${COLORS.filter((c) => c.group === g.id).length} colors</a>`,
+    (g) => `<a href="#${g.id}">${g.name}: ${colorsByGroup.get(g.id)?.length ?? 0} colors</a>`,
   ).join("")}</p>
-  ${GROUPS.map((g) =>
-    groupSection(
-      g,
-      COLORS.filter((c) => c.group === g.id),
-    ),
-  ).join("")}
+  ${GROUPS.map((g) => groupSection(g, colorsByGroup.get(g.id) ?? [])).join("")}
   <section class="group usage" id="usage">
     <h2>Usage</h2>
     <p class="lead">Every format is generated from a single source, so the values are always the same.</p>
@@ -169,16 +172,16 @@ footer{max-width:960px;margin:0 auto;padding:24px max(5vw,16px) 48px;color:var(-
 
 .button {
   background: var(--wanoiro-shuiro);
-  color: var(--wanoiro-sumiiro);
+  color: var(--wanoiro-shikkoku);
 }</code></pre>
     <h3>SCSS</h3>
     <pre><code>@use "wanoiro/scss" as *;
 
 .link { color: $wanoiro-asagiiro; }</code></pre>
     <h3>JavaScript / TypeScript</h3>
-    <pre><code>import { PALETTE, COLORS } from "wanoiro";
+    <pre><code>import { COLORS, GROUPS, PALETTE } from "wanoiro";
 
-PALETTE.aiiro; // "${COLORS.find((c) => c.id === "aiiro")?.hex ?? ""}"</code></pre>
+PALETTE.aiiro; // "${PALETTE.aiiro}"</code></pre>
   </section>
 </main>
 <footer>wanoiro v${version}. Released under the MIT License.</footer>

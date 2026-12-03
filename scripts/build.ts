@@ -146,7 +146,7 @@ footer{max-width:960px;margin:0 auto;padding:24px max(5vw,16px) 48px;color:var(-
   <h1>Colors and Palettes</h1>
   <p class="intro">wanoiro is a palette of ${COLORS.length} traditional Japanese colors, from the ink of a calligrapher's brush to the vermilion of shrine gates. The colors are grouped into ${GROUPS.length} palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration.</p>
   <p class="note"><strong>This is a living document.</strong> wanoiro is in an early stage (version ${version}). Color values and usage guidelines may change before 1.0.</p>
-  <p class="intro">Each color is named by its romanized traditional name, such as <code>aiiro</code> for indigo. The usage notes are recommendations, not rules. Click any swatch to copy its hex value.</p>
+  <p class="intro">Each color is named by its romanized traditional name, such as <code>aiiro</code> for indigo. Hex values follow <a href="https://www.colordic.org/w">Wairo Daijiten</a>. The usage notes are recommendations, not rules. Click any swatch to copy its hex value.</p>
   <div class="overview">${COLORS.map(
     (c) =>
       `<button style="background:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}" title="${c.id} ${c.hex}"></button>`,

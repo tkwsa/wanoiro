@@ -143,7 +143,7 @@ export const COLORS = [
     name: "Gofuniro",
     meaning: "Shell white",
     group: "kasumi",
-    hex: "#fffffb",
+    hex: "#fffffc",
     summary: "The bright white of pigment ground from seashells, used in Japanese painting.",
     usage: "Base background in bright designs; the brightest text in dark designs.",
   },

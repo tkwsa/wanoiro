@@ -18,6 +18,8 @@ The colors are grouped into five palettes by role, each named after a scene from
 
 Each color is named by its romanized traditional name, such as `aiiro` for indigo. Hex values, meanings and usage notes for every color are in [`src/index.ts`](src/index.ts).
 
+Hex values follow [Wairo Daijiten](https://www.colordic.org/w), a reference of traditional Japanese colors. Where its name differs from ours, `sumiiro` is listed there as Sumi and `beniiro` as Kurenai.
+
 ## Usage
 
 ### CSS custom properties

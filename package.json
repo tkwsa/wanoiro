@@ -56,5 +56,6 @@
       "version": ">=22.18",
       "onFail": "error"
     }
-  }
+  },
+  "packageManager": "pnpm@12.25.1"
 }

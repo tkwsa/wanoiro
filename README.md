@@ -63,12 +63,12 @@ Every format is generated from [`src/index.ts`](src/index.ts), the single source
 
 ```sh
 pnpm install
-pnpm build      # dist/: JS, type definitions, CSS, SCSS, JSON and preview.html
+pnpm build      # dist/: JS, type definitions, CSS, SCSS, JSON; site/: color reference page
 pnpm typecheck
 pnpm check      # Biome format and lint
 ```
 
-Open `dist/preview.html` in a browser to see every color with its usage notes.
+Open `site/index.html` in a browser to see every color with its usage notes.
 
 ## License
 

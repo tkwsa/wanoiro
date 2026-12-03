@@ -9,6 +9,8 @@ import {
 } from "../src/index.ts";
 
 const OUT_DIR = new URL("../dist/", import.meta.url);
+/** Static site (the color reference page), deployed separately from the npm package */
+const SITE_DIR = new URL("../site/", import.meta.url);
 const PREFIX = "wanoiro";
 const colorsByGroup = Map.groupBy(COLORS, (c): WanoiroColor["group"] => c.group);
 
@@ -96,7 +98,7 @@ const groupSection = (g: WanoiroGroup, colors: readonly WanoiroColor[]): string 
       ${colors.map(colorEntry).join("")}
     </section>`;
 
-const toPreviewHtml = (version: string): string => `<!DOCTYPE html>
+const toSiteHtml = (version: string): string => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -234,12 +236,12 @@ const pkg: { version: string } = JSON.parse(
   await readFile(new URL("../package.json", import.meta.url), "utf8"),
 );
 
-await rm(OUT_DIR, { recursive: true, force: true });
-await mkdir(OUT_DIR, { recursive: true });
+await Promise.all([OUT_DIR, SITE_DIR].map((dir) => rm(dir, { recursive: true, force: true })));
+await Promise.all([OUT_DIR, SITE_DIR].map((dir) => mkdir(dir, { recursive: true })));
 await Promise.all([
   writeFile(new URL(`${PREFIX}.css`, OUT_DIR), toCss(COLORS)),
   writeFile(new URL(`_${PREFIX}.scss`, OUT_DIR), toScss(COLORS)),
   writeFile(new URL(`${PREFIX}.json`, OUT_DIR), toJson(COLORS)),
-  writeFile(new URL("preview.html", OUT_DIR), toPreviewHtml(pkg.version)),
+  writeFile(new URL("index.html", SITE_DIR), toSiteHtml(pkg.version)),
 ]);
-console.log(`Generated ${COLORS.length} colors into dist/`);
+console.log(`Generated ${COLORS.length} colors into dist/ and site/`);

@@ -215,7 +215,7 @@ ${brushCss()}
 <header>
   <img class="logo" src="icon-192.png" width="32" height="32" alt="">
   <b>wanoiro</b>
-  <nav>${WANOIRO_PALETTES.map((g) => `<a href="#${g.id}">${escapeHtml(g.name)}</a>`).join("")}<a href="#usage">Usage</a></nav>
+  <nav>${WANOIRO_PALETTES.map((p) => `<a href="#${p.id}">${escapeHtml(p.name)}</a>`).join("")}<a href="#usage">Usage</a></nav>
 </header>
 <main>
   <h1>Colors and Palettes</h1>

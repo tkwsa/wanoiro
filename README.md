@@ -22,7 +22,7 @@ The colors are grouped into five palettes by role, each named after a scene from
 | Minori   | Harvest                 | Highlights, pending states and warm secondary accents         | `azukiiro` `tanpopoiro` `yamabukiiro` `oudoiro` `kitsuneiro`                                      |
 | Komorebi | Sunlight through leaves | Primary accents, success states and links                     | `ruriiro` `matchairo` `edomurasaki` `asagiiro` `wakakusairo` `uguisuiro` `fukamidori` `sumireiro` |
 
-Each color is named by its romanized traditional name, such as `aiiro` for indigo. Hex values, meanings and usage notes for every color are in [`src/index.ts`](src/index.ts).
+Each color is named by its romanized traditional name, such as `aiiro` for indigo. Hex values, meanings and usage notes for every color are in [`src/color.ts`](src/color.ts), and the palette descriptions are in [`src/palette.ts`](src/palette.ts).
 
 ## Usage
 
@@ -52,9 +52,9 @@ The CSS and SCSS paths below are resolved through the package `exports`, which b
 ### JavaScript / TypeScript
 
 ```ts
-import { COLORS, GROUPS, PALETTE } from "wanoiro";
+import { WANOIRO_COLORS, WANOIRO_HEX, WANOIRO_PALETTES } from "wanoiro";
 
-PALETTE.aiiro; // "#165e83"
+WANOIRO_HEX.aiiro; // "#165e83"
 ```
 
 ### JSON
@@ -65,13 +65,15 @@ import colors from "wanoiro/json" with { type: "json" };
 
 ## Development
 
-Every format is generated from [`src/index.ts`](src/index.ts), the single source of the palette.
+Every format is generated from [`src/color.ts`](src/color.ts) and [`src/palette.ts`](src/palette.ts), the single source of the colors and palettes.
 
 ```sh
 pnpm install
-pnpm build      # dist/: JS, type definitions, CSS, SCSS, JSON; site/: color reference page
+pnpm build       # dist/: JS, type definitions, CSS, SCSS, JSON; site/: color reference page
 pnpm typecheck
-pnpm check      # Biome format and lint
+pnpm check       # Biome format and lint
+pnpm test        # Color and palette data, and the public API
+pnpm check:pack  # Type resolution of the packed package (arethetypeswrong)
 ```
 
 Open `site/index.html` in a browser to see every color with its usage notes.

@@ -43,9 +43,13 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check .",
-    "prepack": "pnpm build"
+    "check:fix": "biome check --write .",
+    "check:pack": "pnpm pack --out wanoiro.tgz && attw wanoiro.tgz --profile esm-only --exclude-entrypoints ./css ./scss",
+    "prepack": "pnpm build",
+    "test": "node --test \"tests/**/*.test.ts\""
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@biomejs/biome": "^2.6.9",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"

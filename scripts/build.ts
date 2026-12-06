@@ -1,11 +1,12 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { COLORS, GROUPS, PALETTE, type WanoiroColor, type WanoiroGroup } from "../src/index.ts";
+import { WANOIRO_COLORS, WANOIRO_HEX, WANOIRO_PALETTES, type WanoiroColor } from "../src/index.ts";
+import type { WanoiroPalette } from "../src/type.ts";
 
 const OUT_DIR = new URL("../dist/", import.meta.url);
 /** Static site (the color reference page), deployed separately from the npm package */
 const SITE_DIR = new URL("../site/", import.meta.url);
 const PREFIX = "wanoiro";
-const colorsByGroup = Map.groupBy(COLORS, (c): WanoiroColor["group"] => c.group);
+const colorsByGroup = Map.groupBy(WANOIRO_COLORS, (c): WanoiroColor["palette"] => c.palette);
 
 /** Fail the build on malformed data, since ids and hex values are embedded unescaped. */
 const validate = (colors: readonly WanoiroColor[]): void => {
@@ -21,7 +22,7 @@ const validate = (colors: readonly WanoiroColor[]): void => {
   }
   if (errors.length > 0) throw new Error(`Invalid palette data:\n${errors.join("\n")}`);
 };
-validate(COLORS);
+validate(WANOIRO_COLORS);
 
 const toCss = (colors: readonly WanoiroColor[]): string =>
   [
@@ -122,7 +123,7 @@ const colorEntry = (c: WanoiroColor, index: number): string => `
         </div>
       </article>`;
 
-const groupSection = (g: WanoiroGroup, colors: readonly WanoiroColor[]): string => `
+const groupSection = (g: WanoiroPalette, colors: readonly WanoiroColor[]): string => `
     <section class="group" id="${g.id}">
       <h2>${escapeHtml(g.name)} <span class="mean">${escapeHtml(g.meaning)}</span></h2>
       <div class="strip">${colors
@@ -155,7 +156,7 @@ const toSiteHtml = (version: string): string => `<!DOCTYPE html>
   COLOUR and TYPE: paper white or ink night, the palette itself is the only colour; Rubik + JetBrains Mono
   LAYOUT: top bar, title and intro, overview strip, palette sections with entries, usage, footer
 */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#23272b);--panel:light-dark(#f1efe9,#2b3035);--ink:light-dark(#2a2a2a,#e8e6e1);--mute:light-dark(#6b6a66,#a6a39c);--line:light-dark(#e2dfd7,#3a4046);--accent:light-dark(${PALETTE.aiiro},#5fb8c4)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#23272b);--panel:light-dark(#f1efe9,#2b3035);--ink:light-dark(#2a2a2a,#e8e6e1);--mute:light-dark(#6b6a66,#a6a39c);--line:light-dark(#e2dfd7,#3a4046);--accent:light-dark(${WANOIRO_HEX.aiiro},#5fb8c4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -174,7 +175,7 @@ h3{font-size:17px;margin:0;font-weight:500;display:flex;gap:10px;flex-wrap:wrap;
 h3 code{font-size:16px;font-weight:500}
 .intro{font-size:17px;max-width:68ch}
 .note{border-left:4px solid var(--accent);background:var(--panel);padding:12px 16px;border-radius:0 6px 6px 0;margin:24px 0;font-size:15px}
-.overview{display:grid;grid-template-columns:repeat(${COLORS.length},minmax(0,1fr));height:104px;overflow:hidden;margin:32px 0 8px;--mask:${brushMask("bar", 42)}}
+.overview{display:grid;grid-template-columns:repeat(${WANOIRO_COLORS.length},minmax(0,1fr));height:104px;overflow:hidden;margin:32px 0 8px;--mask:${brushMask("bar", 42)}}
 .overview,.strip button::before,.dot::before{-webkit-mask:var(--mask) 0 0/100% 100% no-repeat;mask:var(--mask) 0 0/100% 100% no-repeat}
 .strip button,.dot{position:relative;isolation:isolate;background:none}
 .strip button::before,.dot::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c)}
@@ -200,7 +201,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 footer{max-width:960px;margin:0 auto;padding:24px max(5vw,16px) 48px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
-@media(max-width:600px){.overview{grid-template-columns:repeat(${Math.ceil(COLORS.length / 2)},minmax(0,1fr));height:120px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}header nav{display:none}}
+@media(max-width:600px){.overview{grid-template-columns:repeat(${Math.ceil(WANOIRO_COLORS.length / 2)},minmax(0,1fr));height:120px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}header nav{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 ${brushCss()}
 </style>
@@ -209,22 +210,22 @@ ${brushCss()}
 <header>
   <img class="logo" src="icon-192.png" width="32" height="32" alt="">
   <b>wanoiro</b>
-  <nav>${GROUPS.map((g) => `<a href="#${g.id}">${escapeHtml(g.name)}</a>`).join("")}<a href="#usage">Usage</a></nav>
+  <nav>${WANOIRO_PALETTES.map((g) => `<a href="#${g.id}">${escapeHtml(g.name)}</a>`).join("")}<a href="#usage">Usage</a></nav>
 </header>
 <main>
   <h1>Colors and Palettes</h1>
-  <p class="intro">wanoiro is a palette of ${COLORS.length} traditional Japanese colors, from the lacquer black of urushi ware to the vermilion of shrine gates. The colors are grouped into ${GROUPS.length} palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration.</p>
+  <p class="intro">wanoiro is a palette of ${WANOIRO_COLORS.length} traditional Japanese colors, from the lacquer black of urushi ware to the vermilion of shrine gates. The colors are grouped into ${WANOIRO_PALETTES.length} palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration.</p>
   <p class="note"><strong>This is a living document.</strong> wanoiro is in an early stage (version ${version}). Color values and usage guidelines may change before 1.0.</p>
   <p class="intro">Each color is named by its romanized traditional name, such as <code>aiiro</code> for indigo. The usage notes are recommendations, not rules. Click any swatch to copy its hex value.</p>
-  <div class="overview">${COLORS.map(
+  <div class="overview">${WANOIRO_COLORS.map(
     (c) =>
       `<button style="background:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}" title="${c.id} ${c.hex}"></button>`,
   ).join("")}</div>
-  <p class="legend">${GROUPS.map(
+  <p class="legend">${WANOIRO_PALETTES.map(
     (g) =>
       `<a href="#${g.id}">${escapeHtml(g.name)}: ${colorsByGroup.get(g.id)?.length ?? 0} colors</a>`,
   ).join("")}</p>
-  ${GROUPS.map((g) => groupSection(g, colorsByGroup.get(g.id) ?? [])).join("")}
+  ${WANOIRO_PALETTES.map((g) => groupSection(g, colorsByGroup.get(g.id) ?? [])).join("")}
   <section class="group usage" id="usage">
     <h2>Usage</h2>
     <p class="lead">Every format is generated from a single source, so the values are always the same.</p>
@@ -242,7 +243,7 @@ ${brushCss()}
     <h3>JavaScript / TypeScript</h3>
     <pre><code>import { COLORS, GROUPS, PALETTE } from "wanoiro";
 
-PALETTE.aiiro; // "${PALETTE.aiiro}"</code></pre>
+PALETTE.aiiro; // "${WANOIRO_HEX.aiiro}"</code></pre>
   </section>
 </main>
 <footer>wanoiro v${version}. Released under the MIT License.</footer>
@@ -281,10 +282,10 @@ const pkg: { version: string } = JSON.parse(
 await Promise.all([OUT_DIR, SITE_DIR].map((dir) => rm(dir, { recursive: true, force: true })));
 await Promise.all([OUT_DIR, SITE_DIR].map((dir) => mkdir(dir, { recursive: true })));
 await Promise.all([
-  writeFile(new URL(`${PREFIX}.css`, OUT_DIR), toCss(COLORS)),
-  writeFile(new URL(`_${PREFIX}.scss`, OUT_DIR), toScss(COLORS)),
-  writeFile(new URL(`${PREFIX}.json`, OUT_DIR), toJson(COLORS)),
+  writeFile(new URL(`${PREFIX}.css`, OUT_DIR), toCss(WANOIRO_COLORS)),
+  writeFile(new URL(`_${PREFIX}.scss`, OUT_DIR), toScss(WANOIRO_COLORS)),
+  writeFile(new URL(`${PREFIX}.json`, OUT_DIR), toJson(WANOIRO_COLORS)),
   writeFile(new URL("index.html", SITE_DIR), toSiteHtml(pkg.version)),
   cp(new URL("../assets/", import.meta.url), SITE_DIR, { recursive: true }),
 ]);
-console.log(`Generated ${COLORS.length} colors into dist/ and site/`);
+console.log(`Generated ${WANOIRO_COLORS.length} colors into dist/ and site/`);

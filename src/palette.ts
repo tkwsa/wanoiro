@@ -42,6 +42,6 @@ export const WANOIRO_PALETTES = [
 type Equals<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 type Assert<T extends true> = T;
 
-type _WanoiroPalletIdCheck = Assert<
+type _WanoiroPaletteIdCheck = Assert<
   Equals<(typeof WANOIRO_PALETTE_IDS)[number], (typeof WANOIRO_PALETTES)[number]["id"]>
 >;

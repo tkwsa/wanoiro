@@ -14,6 +14,11 @@ describe("WANOIRO_COLORS", () => {
     assert.equal(new Set(ids).size, ids.length);
   });
 
+  test("hex が重複していない", () => {
+    const hexs = WANOIRO_COLORS.map((c) => c.hex);
+    assert.equal(new Set(hexs).size, hexs.length);
+  });
+
   for (const color of WANOIRO_COLORS) {
     test(`${color.id} の id が英小文字だけ`, () => {
       assert.match(color.id, /^[a-z]+$/);

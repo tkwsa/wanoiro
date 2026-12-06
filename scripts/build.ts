@@ -1,12 +1,17 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { WANOIRO_COLORS, WANOIRO_HEX, WANOIRO_PALETTES, type WanoiroColor } from "../src/index.ts";
-import type { WanoiroPalette } from "../src/type.ts";
+import {
+  WANOIRO_COLORS,
+  WANOIRO_HEX,
+  WANOIRO_PALETTES,
+  type WanoiroColor,
+  type WanoiroPalette,
+} from "../src/index.ts";
 
 const OUT_DIR = new URL("../dist/", import.meta.url);
 /** Static site (the color reference page), deployed separately from the npm package */
 const SITE_DIR = new URL("../site/", import.meta.url);
 const PREFIX = "wanoiro";
-const colorsByGroup = Map.groupBy(WANOIRO_COLORS, (c): WanoiroColor["palette"] => c.palette);
+const colorsByPalette = Map.groupBy(WANOIRO_COLORS, (c): WanoiroColor["palette"] => c.palette);
 
 /** Fail the build on malformed data, since ids and hex values are embedded unescaped. */
 const validate = (colors: readonly WanoiroColor[]): void => {
@@ -123,16 +128,16 @@ const colorEntry = (c: WanoiroColor, index: number): string => `
         </div>
       </article>`;
 
-const groupSection = (g: WanoiroPalette, colors: readonly WanoiroColor[]): string => `
-    <section class="group" id="${g.id}">
-      <h2>${escapeHtml(g.name)} <span class="mean">${escapeHtml(g.meaning)}</span></h2>
+const paletteSection = (p: WanoiroPalette, colors: readonly WanoiroColor[]): string => `
+    <section class="group" id="${p.id}">
+      <h2>${escapeHtml(p.name)} <span class="mean">${escapeHtml(p.meaning)}</span></h2>
       <div class="strip">${colors
         .map(
           (c, i) =>
             `<button class="${brushClass(i)}" style="--c:${c.hex};color:${textColorFor(c.hex)}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}"><span>${c.id}</span><span>${c.hex}</span></button>`,
         )
         .join("")}</div>
-      <p class="lead">${escapeHtml(g.description)}</p>
+      <p class="lead">${escapeHtml(p.description)}</p>
       ${colors.map((c, i) => colorEntry(c, i)).join("")}
     </section>`;
 
@@ -222,10 +227,10 @@ ${brushCss()}
       `<button style="background:${c.hex}" data-copy="${c.hex}" aria-label="Copy ${c.id} ${c.hex}" title="${c.id} ${c.hex}"></button>`,
   ).join("")}</div>
   <p class="legend">${WANOIRO_PALETTES.map(
-    (g) =>
-      `<a href="#${g.id}">${escapeHtml(g.name)}: ${colorsByGroup.get(g.id)?.length ?? 0} colors</a>`,
+    (p) =>
+      `<a href="#${p.id}">${escapeHtml(p.name)}: ${colorsByPalette.get(p.id)?.length ?? 0} colors</a>`,
   ).join("")}</p>
-  ${WANOIRO_PALETTES.map((g) => groupSection(g, colorsByGroup.get(g.id) ?? [])).join("")}
+  ${WANOIRO_PALETTES.map((p) => paletteSection(p, colorsByPalette.get(p.id) ?? [])).join("")}
   <section class="group usage" id="usage">
     <h2>Usage</h2>
     <p class="lead">Every format is generated from a single source, so the values are always the same.</p>
@@ -241,9 +246,9 @@ ${brushCss()}
 
 .link { color: $wanoiro-asagiiro; }</code></pre>
     <h3>JavaScript / TypeScript</h3>
-    <pre><code>import { COLORS, GROUPS, PALETTE } from "wanoiro";
+    <pre><code>import { WANOIRO_COLORS, WANOIRO_HEX, WANOIRO_PALETTES } from "wanoiro";
 
-PALETTE.aiiro; // "${WANOIRO_HEX.aiiro}"</code></pre>
+WANOIRO_HEX.aiiro; // "${WANOIRO_HEX.aiiro}"</code></pre>
   </section>
 </main>
 <footer>wanoiro v${version}. Released under the MIT License.</footer>

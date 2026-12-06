@@ -316,7 +316,7 @@ export const WANOIRO_COLORS = [
 
 export type WanoiroId = (typeof WANOIRO_COLORS)[number]["id"];
 
-/** Hex lookup by id (e.g. `PALETTE.aiiro` -> `"#165e83"`) */
+/** Hex lookup by id (e.g. `WANOIRO_HEX.aiiro` -> `"#165e83"`) */
 export const WANOIRO_HEX = Object.fromEntries(WANOIRO_COLORS.map((c) => [c.id, c.hex])) as {
   readonly [K in WanoiroId]: Extract<(typeof WANOIRO_COLORS)[number], { id: K }>["hex"];
 };

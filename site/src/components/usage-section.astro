@@ -1,0 +1,57 @@
+---
+import { WANOIRO_HEX } from "wanoiro";
+
+const CSS_SAMPLE = `@import "wanoiro/css";
+
+.button {
+  background: var(--wanoiro-shuiro);
+  color: var(--wanoiro-shikkoku);
+}`;
+
+const SCSS_SAMPLE = `@use "wanoiro/scss" as *;
+
+.link { color: $wanoiro-asagiiro; }`;
+
+const JS_SAMPLE = `import { WANOIRO_COLORS, WANOIRO_HEX, WANOIRO_PALETTES } from "wanoiro";
+
+WANOIRO_HEX.aiiro; // "${WANOIRO_HEX.aiiro}"`;
+---
+
+<section id="usage">
+  <h2>Usage</h2>
+  <p class="lead">
+    Every format is generated from a single source, so the values are always the same.
+  </p>
+  <h3>CSS custom properties</h3>
+  <pre><code>{CSS_SAMPLE}</code></pre>
+  <h3>SCSS</h3>
+  <pre><code>{SCSS_SAMPLE}</code></pre>
+  <h3>JavaScript / TypeScript</h3>
+  <pre><code>{JS_SAMPLE}</code></pre>
+</section>
+
+<style>
+  section {
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+    margin-top: 40px;
+  }
+  .lead {
+    max-width: 68ch;
+    color: var(--mute);
+    margin: 0 0 24px;
+  }
+  h3 {
+    margin: 24px 0 8px;
+  }
+  pre {
+    background: var(--panel);
+    border-radius: 6px;
+    padding: 16px;
+    overflow-x: auto;
+    font:
+      14px / 1.6 "JetBrains Mono",
+      monospace;
+    margin: 0 0 16px;
+  }
+</style>

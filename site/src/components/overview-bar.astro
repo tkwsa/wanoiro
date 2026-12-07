@@ -1,0 +1,65 @@
+---
+import { WANOIRO_COLORS, WANOIRO_PALETTES } from "wanoiro";
+import { colorsOf } from "../lib/palette";
+
+const count = WANOIRO_COLORS.length;
+const half = Math.ceil(count / 2);
+---
+
+<div class="overview" style={`--count:${count};--half:${half}`}>
+  {WANOIRO_COLORS.map((c) => (
+    <button
+      type="button"
+      style={`background:${c.hex}`}
+      data-copy={c.hex}
+      aria-label={`Copy ${c.id} ${c.hex}`}
+      title={`${c.id} ${c.hex}`}
+    />
+  ))}
+</div>
+<p class="legend">
+  {WANOIRO_PALETTES.map((p) => (
+    <a href={`#${p.id}`}>
+      {p.name}: {colorsOf(p.id).length} colors
+    </a>
+  ))}
+</p>
+
+<style>
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    height: 104px;
+    overflow: hidden;
+    margin: 32px 0 8px;
+    -webkit-mask: var(--brush-bar) 0 0 / 100% 100% no-repeat;
+    mask: var(--brush-bar) 0 0 / 100% 100% no-repeat;
+  }
+  button {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  button:hover,
+  button:focus-visible {
+    transform: scaleY(1.08);
+  }
+  .legend {
+    display: flex;
+    gap: 6px 20px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: var(--mute);
+    margin-bottom: 48px;
+  }
+  .legend a {
+    color: inherit;
+  }
+  @media (max-width: 600px) {
+    .overview {
+      grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+      height: 120px;
+    }
+  }
+</style>

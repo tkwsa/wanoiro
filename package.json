@@ -42,6 +42,9 @@
   },
   "scripts": {
     "build": "node scripts/build.ts && tsc -p tsconfig.build.json",
+    "build:site": "pnpm build && pnpm --filter wanoiro-site build",
+    "dev:site": "pnpm build && pnpm --filter wanoiro-site dev",
+    "check:site": "pnpm build && pnpm --filter wanoiro-site check",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "biome lint .",
     "format": "biome format --write .",

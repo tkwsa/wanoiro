@@ -1,0 +1,102 @@
+---
+import "wanoiro/css";
+import { brushTokens } from "../lib/brush";
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>wanoiro</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    >
+    <style is:global set:html={brushTokens()} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  /*
+    VOICE: calm documentation, like a design system reference
+    IDEA: a dye-house swatch book, each palette a page of dyed cloth
+    PICTURE: full-width strip of every color, then one strip per palette
+    COLOUR and TYPE: paper white or ink night, the palette itself is the only colour; Rubik + JetBrains Mono
+    LAYOUT: top bar, title and intro, overview strip, palette sections with entries, usage, footer
+
+    Only the site-wide foundation lives here: tokens, reset and base typography.
+    Each component styles its own markup in its own <style>.
+  */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fbfaf7, #23272b);
+    --panel: light-dark(#f1efe9, #2b3035);
+    --ink: light-dark(#2a2a2a, #e8e6e1);
+    --mute: light-dark(#6b6a66, #a6a39c);
+    --line: light-dark(#e2dfd7, #3a4046);
+    --accent: light-dark(var(--wanoiro-aiiro), #5fb8c4);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font:
+      16px / 1.6 Rubik,
+      system-ui,
+      sans-serif;
+    overflow-x: clip;
+  }
+  code {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+  a {
+    color: var(--accent);
+  }
+  h2 {
+    font-size: 28px;
+    margin: 0 0 16px;
+    font-weight: 700;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  h3 {
+    font-size: 17px;
+    margin: 0;
+    font-weight: 500;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      /* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over every component's transition */
+      transition: none !important;
+    }
+  }
+</style>

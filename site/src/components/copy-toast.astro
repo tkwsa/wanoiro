@@ -1,0 +1,47 @@
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  // Copies the value of any element with data-copy and shows a short toast
+  const toast = document.getElementById("toast");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const show = (text: string): void => {
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add("on");
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove("on"), 1400);
+  };
+
+  document.addEventListener("click", async (e) => {
+    if (!(e.target instanceof Element)) return;
+    const value = e.target.closest<HTMLElement>("[data-copy]")?.dataset.copy;
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      show(`Copied ${value}`);
+    } catch {
+      show(value);
+    }
+  });
+</script>
+
+<style>
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  #toast.on {
+    opacity: 1;
+  }
+</style>

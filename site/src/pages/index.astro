@@ -1,0 +1,72 @@
+---
+import { WANOIRO_COLORS, WANOIRO_PALETTES } from "wanoiro";
+import pkg from "../../../package.json";
+import CopyToast from "../components/copy-toast.astro";
+import OverviewBar from "../components/overview-bar.astro";
+import PaletteSection from "../components/palette-section.astro";
+import SiteHeader from "../components/site-header.astro";
+import UsageSection from "../components/usage-section.astro";
+import BaseLayout from "../layouts/base-layout.astro";
+import { colorsOf } from "../lib/palette";
+---
+
+<BaseLayout>
+  <SiteHeader />
+  <main>
+    <h1>Colors and Palettes</h1>
+    <p class="intro">
+      wanoiro is a palette of {WANOIRO_COLORS.length} traditional Japanese colors, from the lacquer
+      black of urushi ware to the vermilion of shrine gates. The colors are grouped into{" "}
+      {WANOIRO_PALETTES.length} palettes by role, each named after a scene from Japanese nature, so
+      they work together in UI design, syntax highlighting and illustration.
+    </p>
+    <p class="note">
+      <strong>This is a living document.</strong> wanoiro is in an early stage (version{" "}
+      {pkg.version}). Color values and usage guidelines may change before 1.0.
+    </p>
+    <p class="intro">
+      Each color is named by its romanized traditional name, such as <code>aiiro</code> for indigo.
+      The usage notes are recommendations, not rules. Click any swatch to copy its hex value.
+    </p>
+    <OverviewBar />
+    {WANOIRO_PALETTES.map((p) => <PaletteSection palette={p} colors={colorsOf(p.id)} />)}
+    <UsageSection />
+  </main>
+  <footer>wanoiro v{pkg.version}. Released under the MIT License.</footer>
+  <CopyToast />
+</BaseLayout>
+
+<style>
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: clamp(28px, 5vw, 64px) max(5vw, 16px);
+  }
+  h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.05;
+    margin: 0 0 16px;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .intro {
+    font-size: 17px;
+    max-width: 68ch;
+  }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--panel);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 24px 0;
+    font-size: 15px;
+  }
+  footer {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px max(5vw, 16px) 48px;
+    color: var(--mute);
+    font-size: 14px;
+    border-top: 1px solid var(--line);
+  }
+</style>

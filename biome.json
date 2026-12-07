@@ -1,4 +1,21 @@
 {
-  "files": { "includes": ["**", "!dist", "!site", "!node_modules"] },
-  "formatter": { "indentStyle": "space", "lineWidth": 100 }
+  "files": { "includes": ["**", "!**/dist", "!**/.astro", "!**/node_modules"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "css": {
+    "formatter": { "enabled": true }
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": {
+      "enabled": true,
+      "indentScriptAndStyle": true
+    }
+  },
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUnusedImports": { "level": "warn", "fix": "safe" }
+      }
+    }
+  }
 }

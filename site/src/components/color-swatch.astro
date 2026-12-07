@@ -1,0 +1,79 @@
+---
+import type { WanoiroColor } from "wanoiro";
+import { brushVar } from "../lib/brush";
+import { textColorFor } from "../lib/color";
+
+type Props = {
+  color: WanoiroColor;
+  /** Position in the palette, used to pick a brush variant */
+  index: number;
+  /** card: a stroke in the palette strip, dot: a dab next to the color entry */
+  variant: "card" | "dot";
+};
+
+const { color: c, index, variant } = Astro.props;
+const isCard = variant === "card";
+const mask = brushVar(isCard ? "stroke" : "dab", index);
+const style = isCard
+  ? `--c:${c.hex};--mask:${mask};color:${textColorFor(c.hex)}`
+  : `--c:${c.hex};--mask:${mask}`;
+---
+
+<button
+  type="button"
+  class={variant}
+  style={style}
+  data-copy={c.hex}
+  aria-label={`Copy ${c.id} ${c.hex}`}
+>
+  {isCard && (
+    <>
+      <span>{c.id}</span>
+      <span>{c.hex}</span>
+    </>
+  )}
+</button>
+
+<style>
+  /* The paint sits on ::before so the brush mask does not clip the focus ring or the text */
+  .card,
+  .dot {
+    position: relative;
+    isolation: isolate;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .card::before,
+  .dot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--c);
+    -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat;
+    mask: var(--mask) 0 0 / 100% 100% no-repeat;
+  }
+  .card {
+    min-height: 120px;
+    padding: 16px 20px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    text-align: left;
+    font:
+      500 14px / 1.4 "JetBrains Mono",
+      monospace;
+  }
+  .card span + span {
+    opacity: 0.8;
+    font-weight: 400;
+    font-size: 13px;
+  }
+  .dot {
+    width: 52px;
+    height: 48px;
+    padding: 0;
+  }
+</style>

@@ -69,14 +69,22 @@ Every format is generated from [`src/color.ts`](src/color.ts) and [`src/palette.
 
 ```sh
 pnpm install
-pnpm build       # dist/: JS, type definitions, CSS, SCSS, JSON; site/: color reference page
+pnpm build       # dist/: JS, type definitions, CSS, SCSS, JSON
 pnpm typecheck
 pnpm check       # Biome format and lint
 pnpm test        # Color and palette data, and the public API
 pnpm check:pack  # Type resolution of the packed package (arethetypeswrong)
 ```
 
-Open `site/index.html` in a browser to see every color with its usage notes.
+The color reference site lives in [`site/`](site), an Astro project in the same pnpm workspace. It depends on this package through `workspace:*` and reads the built `dist/`, so each command builds the package first.
+
+```sh
+pnpm dev:site    # Dev server at http://localhost:4321
+pnpm build:site  # Static site into site/dist/
+pnpm check:site  # Type-check the site (astro check)
+```
+
+The site pins TypeScript 6 while the package uses TypeScript 7, because `astro check` does not support TypeScript 7 yet.
 
 ## License
 

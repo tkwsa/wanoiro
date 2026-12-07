@@ -1,0 +1,98 @@
+---
+import type { WanoiroColor, WanoiroPalette } from "wanoiro";
+import { rgbOf } from "../lib/color";
+import ColorSwatch from "./color-swatch.astro";
+
+type Props = {
+  palette: WanoiroPalette;
+  colors: readonly WanoiroColor[];
+};
+
+const { palette: p, colors } = Astro.props;
+---
+
+<section id={p.id}>
+  <h2>{p.name} <span class="mean">{p.meaning}</span></h2>
+  <div class="strip">
+    {colors.map((c, i) => <ColorSwatch color={c} index={i} variant="card" />)}
+  </div>
+  <p class="lead">{p.description}</p>
+  {colors.map((c, i) => (
+    <article class="entry" id={c.id}>
+      <ColorSwatch color={c} index={i} variant="dot" />
+      <div>
+        <h3>
+          <code>{c.id}</code> <span class="mean">{c.meaning}</span>
+        </h3>
+        <p class="codes">
+          <span>{c.hex}</span>
+          <span>rgb({rgbOf(c.hex).join(", ")})</span>
+        </p>
+        <p class="sum">{c.summary}</p>
+        <p>{c.usage}</p>
+      </div>
+    </article>
+  ))}
+</section>
+
+<style>
+  section {
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+    margin-top: 40px;
+  }
+  .mean {
+    color: var(--mute);
+    font-size: 15px;
+    font-weight: 400;
+  }
+  h2 .mean {
+    font-size: 17px;
+  }
+  h3 code {
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .lead {
+    max-width: 68ch;
+    color: var(--mute);
+    margin: 0 0 24px;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .entry:last-child {
+    border-bottom: 0;
+  }
+  .codes {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px;
+    color: var(--mute);
+    margin: 2px 0 6px;
+  }
+  .entry p {
+    margin: 0 0 4px;
+    max-width: 68ch;
+  }
+  .sum {
+    font-weight: 500;
+  }
+  @media (max-width: 600px) {
+    .strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

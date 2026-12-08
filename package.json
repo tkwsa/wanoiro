@@ -51,7 +51,7 @@
     "check": "biome check .",
     "check:fix": "biome check --write .",
     "check:pack": "pnpm pack --out wanoiro.tgz && attw wanoiro.tgz --profile esm-only --exclude-entrypoints ./scss",
-    "prepack": "pnpm build",
+    "prepack": "pnpm test && pnpm build",
     "test": "node --test \"tests/**/*.test.ts\""
   },
   "devDependencies": {

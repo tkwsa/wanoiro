@@ -26,8 +26,9 @@ describe("WANOIRO_COLORS", () => {
   }
 
   for (const color of WANOIRO_COLORS) {
-    test(`${color.id} の meaning が CSS のコメントを閉じない`, () => {
+    test(`${color.id} の meaning が CSS・SCSS のコメントを壊さない`, () => {
       assert.ok(!color.meaning.includes("*/"));
+      assert.doesNotMatch(color.meaning, /[\r\n]/);
     });
   }
 

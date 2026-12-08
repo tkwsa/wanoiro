@@ -25,6 +25,12 @@ describe("WANOIRO_COLORS", () => {
     });
   }
 
+  for (const color of WANOIRO_COLORS) {
+    test(`${color.id} の meaning が CSS のコメントを閉じない`, () => {
+      assert.ok(!color.meaning.includes("*/"));
+    });
+  }
+
   const paletteMap = new Set(WANOIRO_PALETTES.map((p) => p.id));
   for (const color of WANOIRO_COLORS) {
     test(`${color.id} が実在する palette を指してる`, () => {

@@ -1,5 +1,6 @@
 import type { WANOIRO_PALETTE_IDS } from "./palette-id.ts";
 import type { WanoiroPalette } from "./type.ts";
+import type { Assert, Equals } from "./type-assert.ts";
 
 export const WANOIRO_PALETTES = [
   {
@@ -38,9 +39,6 @@ export const WANOIRO_PALETTES = [
       "Greens, blues and violets seen through the leaves of a forest. Use them for primary accents, success states and links.",
   },
 ] as const satisfies readonly WanoiroPalette[];
-
-type Equals<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
-type Assert<T extends true> = T;
 
 type _WanoiroPaletteIdCheck = Assert<
   Equals<(typeof WANOIRO_PALETTE_IDS)[number], (typeof WANOIRO_PALETTES)[number]["id"]>

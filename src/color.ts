@@ -9,7 +9,8 @@ export const WANOIRO_COLORS = [
     palette: "sumi",
     hex: "#0d0015",
     summary: "The deep, glossy black of urushi lacquerware, the origin of the palette.",
-    usage: "Base background in dark designs, and recessed panels on other dark grounds.",
+    usage:
+      "Base background in dark designs; surfaces such as panels in warm and deep green dark designs, darker than the base.",
   },
   {
     id: "tetsuguro",
@@ -18,7 +19,7 @@ export const WANOIRO_COLORS = [
     palette: "sumi",
     hex: "#281a14",
     summary: "A deep brown-black with the warmth of iron.",
-    usage: "Warm base background in dark designs; body text on warm bright backgrounds.",
+    usage: "Warm base background in dark designs; body text in warm bright designs.",
   },
   {
     id: "tetsukon",
@@ -27,7 +28,7 @@ export const WANOIRO_COLORS = [
     palette: "sumi",
     hex: "#17184b",
     summary: "A navy so dark it reads like tempered iron.",
-    usage: "Raised surfaces such as panels and cards on dark backgrounds.",
+    usage: "Raised surfaces such as panels and cards in dark designs.",
   },
   {
     id: "koniro",
@@ -36,7 +37,7 @@ export const WANOIRO_COLORS = [
     palette: "sumi",
     hex: "#223a70",
     summary: "The navy of indigo-dyed work clothes worn by Edo craftsmen.",
-    usage: "Selection backgrounds in dark designs; type names on bright backgrounds.",
+    usage: "Selection backgrounds in dark designs; type names in bright designs.",
   },
   {
     id: "sumiiro",
@@ -45,7 +46,8 @@ export const WANOIRO_COLORS = [
     palette: "sumi",
     hex: "#595857",
     summary: "The soft black of ink ground from an ink stick.",
-    usage: "Body text on bright backgrounds where pure black feels harsh; borders in dark designs.",
+    usage:
+      "Body text and muted text in bright designs where pure black feels harsh; borders in dark designs.",
   },
   {
     id: "nasukon",
@@ -54,7 +56,7 @@ export const WANOIRO_COLORS = [
     palette: "sumi",
     hex: "#824880",
     summary: "The glossy purple of a ripe eggplant skin.",
-    usage: "Keywords and strong accents on bright backgrounds.",
+    usage: "Keywords in code in bright designs.",
   },
   {
     id: "aiiro",
@@ -64,7 +66,7 @@ export const WANOIRO_COLORS = [
     hex: "#165e83",
     summary: "The deep blue of indigo-dyed cloth.",
     usage:
-      "Primary accent, links and info states on bright backgrounds; functions and types in code.",
+      "Primary accent, links and info states in bright designs; functions and type names in code.",
   },
   {
     id: "nezumiiro",
@@ -92,7 +94,8 @@ export const WANOIRO_COLORS = [
     palette: "kasumi",
     hex: "#fbfaf5",
     summary: "The warm off-white of undyed cotton and silk.",
-    usage: "Base background in bright designs; body text and text on accents in dark designs.",
+    usage:
+      "Base background and text on accents in bright designs; body text and text on accents in dark designs.",
   },
   {
     id: "sakurairo",
@@ -101,7 +104,7 @@ export const WANOIRO_COLORS = [
     palette: "kasumi",
     hex: "#fef4f4",
     summary: "The faint pink of cherry blossom petals.",
-    usage: "Raised surfaces such as panels and cards on bright backgrounds.",
+    usage: "Raised surfaces such as panels and cards in bright designs.",
   },
   {
     id: "mizuiro",
@@ -120,7 +123,7 @@ export const WANOIRO_COLORS = [
     palette: "kasumi",
     hex: "#bbbcde",
     summary: "The cool lilac of hanging wisteria blossoms.",
-    usage: "Type names in dark designs; borders on bright backgrounds.",
+    usage: "Type names in dark designs; borders in bright designs.",
   },
   {
     id: "tokiiro",
@@ -129,7 +132,7 @@ export const WANOIRO_COLORS = [
     palette: "kasumi",
     hex: "#f4b3c2",
     summary: "The pink glow under the wings of the crested ibis.",
-    usage: "Soft error states and numbers on deep green backgrounds.",
+    usage: "Soft error states and numbers in deep green dark designs.",
   },
   {
     id: "momoiro",
@@ -138,7 +141,7 @@ export const WANOIRO_COLORS = [
     palette: "kasumi",
     hex: "#f09199",
     summary: "The warm pink of peach blossoms in spring.",
-    usage: "Secondary accent and links on bright backgrounds.",
+    usage: "Secondary accent in bright designs.",
   },
   // Homura
   {
@@ -158,7 +161,7 @@ export const WANOIRO_COLORS = [
     hex: "#d3381c",
     summary: "A bright scarlet with a hint of fire.",
     usage:
-      "Not used in the themes. A vivid red for a single urgent mark, such as a notification count.",
+      "Not used in the bundled themes. A vivid red for small highlights, such as notification counts.",
   },
   {
     id: "shuiro",
@@ -185,7 +188,8 @@ export const WANOIRO_COLORS = [
     palette: "homura",
     hex: "#e7609e",
     summary: "The rich magenta of a peony in full bloom.",
-    usage: "Not used in the themes. A vivid accent for one-off decoration; too loud for long use.",
+    usage:
+      "Not used in the bundled themes. A vivid magenta for small highlights, such as decorative marks.",
   },
   {
     id: "akaneiro",
@@ -194,7 +198,7 @@ export const WANOIRO_COLORS = [
     palette: "homura",
     hex: "#b7282e",
     summary: "The deep red dyed from madder root, one of the oldest dyes in Japan.",
-    usage: "Error states and destructive actions on bright backgrounds.",
+    usage: "Error states and destructive actions in bright designs.",
   },
   // Minori
   {
@@ -205,7 +209,7 @@ export const WANOIRO_COLORS = [
     hex: "#96514d",
     summary: "The muted red-brown of azuki beans used in Japanese sweets.",
     usage:
-      "Muted primary accent and keywords on bright backgrounds; selection backgrounds in warm dark designs.",
+      "Muted primary accent, keywords and numbers in bright designs; selection backgrounds in warm dark designs.",
   },
   {
     id: "tanpopoiro",
@@ -214,7 +218,8 @@ export const WANOIRO_COLORS = [
     palette: "minori",
     hex: "#ffd900",
     summary: "The bright yellow of a dandelion in the sun.",
-    usage: "Not used in the themes. A vivid yellow for a single highlight, such as search matches.",
+    usage:
+      "Not used in the bundled themes. A vivid yellow for small highlights, such as search matches.",
   },
   {
     id: "yamabukiiro",
@@ -233,7 +238,7 @@ export const WANOIRO_COLORS = [
     hex: "#c39143",
     summary: "The earthy yellow of ochre clay.",
     usage:
-      "Warnings, numbers and type names; a muted yellow that works on both dark and bright backgrounds.",
+      "Warnings, numbers and type names; a muted yellow that works in both dark and bright designs.",
   },
   {
     id: "kitsuneiro",
@@ -242,7 +247,7 @@ export const WANOIRO_COLORS = [
     palette: "minori",
     hex: "#c38743",
     summary: "The golden brown of a fox's coat.",
-    usage: "Strings in warm dark designs; warnings and borders on warm bright backgrounds.",
+    usage: "Strings in warm dark designs; warnings and borders in warm bright designs.",
   },
   {
     id: "torinokoiro",
@@ -252,7 +257,7 @@ export const WANOIRO_COLORS = [
     hex: "#fff1cf",
     summary: "The pale cream of an eggshell, which also gave torinoko washi paper its name.",
     usage:
-      "Raised surfaces on warm bright backgrounds; body text and text on accents in warm dark designs.",
+      "Raised surfaces in warm bright designs; body text and text on accents in warm dark designs.",
   },
   // Komorebi
   {
@@ -263,7 +268,7 @@ export const WANOIRO_COLORS = [
     hex: "#1e50a2",
     summary: "The precious blue of lapis lazuli, one of the seven treasures of Buddhism.",
     usage:
-      "Not used in the themes. A vivid blue for a single highlight, such as a link in a document.",
+      "Not used in the bundled themes. A vivid blue for small highlights, such as links in a document.",
   },
   {
     id: "matchairo",
@@ -272,7 +277,8 @@ export const WANOIRO_COLORS = [
     palette: "komorebi",
     hex: "#c5c56a",
     summary: "The soft green of whisked matcha tea.",
-    usage: "Success states and strings in dark designs; primary accent on deep green backgrounds.",
+    usage:
+      "Success states and strings in dark designs; primary accent in deep green dark designs; selection backgrounds in warm bright designs.",
   },
   {
     id: "asagiiro",
@@ -281,7 +287,7 @@ export const WANOIRO_COLORS = [
     palette: "komorebi",
     hex: "#00a3af",
     summary: "A clear teal named after young green onion leaves.",
-    usage: "Secondary accent and keywords on deep green backgrounds.",
+    usage: "Secondary accent and keywords in deep green dark designs.",
   },
   {
     id: "wakakusairo",
@@ -290,7 +296,7 @@ export const WANOIRO_COLORS = [
     palette: "komorebi",
     hex: "#c3d825",
     summary: "The fresh yellow-green of early spring grass.",
-    usage: "Success states on deep green backgrounds.",
+    usage: "Success states in deep green dark designs.",
   },
   {
     id: "uguisuiro",
@@ -300,7 +306,7 @@ export const WANOIRO_COLORS = [
     hex: "#928c36",
     summary: "The olive green of the bush warbler's feathers.",
     usage:
-      "Success states and strings on bright backgrounds; selections and borders on deep green backgrounds.",
+      "Success states and strings in bright designs; selection backgrounds and borders in deep green dark designs.",
   },
   {
     id: "fukamidori",
@@ -310,7 +316,7 @@ export const WANOIRO_COLORS = [
     hex: "#00552e",
     summary: "The deep green of a dense forest.",
     usage:
-      "Deep green base background in dark designs; secondary accent and functions on warm bright backgrounds.",
+      "Base background and text on accents in deep green dark designs; secondary accent and functions in warm bright designs.",
   },
   {
     id: "sumireiro",
@@ -319,7 +325,8 @@ export const WANOIRO_COLORS = [
     palette: "komorebi",
     hex: "#7058a3",
     summary: "The blue-violet of wild violets.",
-    usage: "Not used in the themes. A vivid violet for a single highlight, such as visited links.",
+    usage:
+      "Not used in the bundled themes. A vivid violet for small highlights, such as visited links.",
   },
 ] as const satisfies readonly WanoiroColor[];
 

@@ -1,6 +1,6 @@
 {
   "name": "wanoiro",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Traditional Japanese colors and themes for CSS, SCSS, Tailwind CSS, Neovim and Starship",
   "license": "MIT",
   "repository": {

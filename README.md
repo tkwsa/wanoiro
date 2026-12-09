@@ -63,7 +63,7 @@ npm install wanoiro
 Bundlers such as Vite and webpack resolve `wanoiro/css` through the package `exports`. Without a bundler, load the file from a CDN instead:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanoiro/dist/wanoiro.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanoiro@0.3/dist/wanoiro.css">
 ```
 
 Color values may change before 1.0, so pin a version in production, such as `wanoiro@0.3`.

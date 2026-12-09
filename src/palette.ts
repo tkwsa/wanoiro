@@ -29,14 +29,14 @@ export const WANOIRO_PALETTES = [
     name: "Minori",
     meaning: "Harvest",
     description:
-      "Golden and earthen tones from ripened rice fields. Use them for highlights, pending states and warm secondary accents.",
+      "Golden and earthen tones from ripened rice fields. Use them for warm accents, warnings and the surfaces of warm bright designs.",
   },
   {
     id: "komorebi",
     name: "Komorebi",
     meaning: "Sunlight through leaves",
     description:
-      "Greens, blues and violets seen through the leaves of a forest. Use them for primary accents, success states and links.",
+      "Greens, blues and violets seen through the leaves of a forest. Use them for accents, success states and the base of deep green dark designs.",
   },
 ] as const satisfies readonly WanoiroPalette[];
 

@@ -8,7 +8,9 @@
 
 A palette of traditional Japanese colors, from the lacquer black of urushi ware to the vermilion of shrine gates.
 
-The colors are grouped into five palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration.
+The colors are grouped into five palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration. Five themes built on them assign the colors to semantic tokens such as `background`, `accent` and `keyword`.
+
+The colors and themes are available as CSS custom properties, SCSS, JavaScript / TypeScript, JSON and Tailwind CSS, and the themes also come as Neovim colorschemes and Starship palettes.
 
 > wanoiro is in an early stage. Color values and usage guidelines may change before 1.0.
 
@@ -46,11 +48,29 @@ Tokens:
 
 Themes favor the look of traditional color combinations over contrast, and do not guarantee WCAG contrast ratios. The full assignments are in [`src/theme.ts`](src/theme.ts).
 
-## Usage
+## Installation and usage
 
-The CSS and SCSS paths below are resolved through the package `exports`, which bundlers such as Vite and webpack support. With the plain Sass compiler, use `@use "pkg:wanoiro/scss"` together with `NodePackageImporter`.
+CSS, SCSS, JavaScript / TypeScript, JSON and Tailwind CSS come from the npm package. Neovim and Starship read their files from this repository.
 
 ### CSS custom properties
+
+**Install**
+
+```sh
+npm install wanoiro
+```
+
+Bundlers such as Vite and webpack resolve `wanoiro/css` through the package `exports`. Without a bundler, load the file from a CDN instead:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanoiro/dist/wanoiro.css">
+```
+
+Color values may change before 1.0, so pin a version in production, such as `wanoiro@0.3`.
+
+**Use**
+
+Every color is a custom property named `--wanoiro-<id>`.
 
 ```css
 @import "wanoiro/css";
@@ -61,7 +81,7 @@ The CSS and SCSS paths below are resolved through the package `exports`, which b
 }
 ```
 
-Each theme sets its tokens as custom properties, such as `--wanoiro-background` and `--wanoiro-on-accent`, on elements with a `data-wanoiro-theme` attribute. It also sets `color-scheme` to the theme's appearance.
+To use a theme, set `data-wanoiro-theme` on an element. The theme's tokens, such as `--wanoiro-background` and `--wanoiro-on-accent`, are then defined inside it, and `color-scheme` follows the theme's appearance.
 
 ```html
 <html data-wanoiro-theme="sumi">
@@ -75,6 +95,18 @@ body {
 ```
 
 ### SCSS
+
+**Install**
+
+```sh
+npm install wanoiro
+```
+
+Bundlers such as Vite and webpack resolve `wanoiro/scss`. With the Sass compiler alone (Dart Sass 1.71 or later), write `@use "pkg:wanoiro/scss"` and pass `--pkg-importer=node`, or `NodePackageImporter` from the JavaScript API.
+
+**Use**
+
+Every color is a variable named `$wanoiro-<id>`.
 
 ```scss
 @use "wanoiro/scss" as *;
@@ -97,6 +129,16 @@ Each theme is a map from token to color, such as `$wanoiro-theme-sumi`, and `$wa
 
 ### JavaScript / TypeScript
 
+**Install**
+
+```sh
+npm install wanoiro
+```
+
+The package is ESM only and ships its own type definitions.
+
+**Use**
+
 ```ts
 import { WANOIRO_COLORS, WANOIRO_HEX, WANOIRO_PALETTES, WANOIRO_THEMES } from "wanoiro";
 
@@ -109,9 +151,105 @@ sumi && WANOIRO_HEX[sumi.colors.accent]; // "#eb6101"
 
 ### JSON
 
+**Install**
+
+```sh
+npm install wanoiro
+```
+
+**Use**
+
+`wanoiro/json` is the list of colors, and `wanoiro/json/themes` the list of themes. Themes refer to colors by id. Import attributes (`with { type: "json" }`) need Node.js 18.20 or 20.10 and later.
+
 ```ts
 import colors from "wanoiro/json" with { type: "json" };
 import themes from "wanoiro/json/themes" with { type: "json" };
+```
+
+### Tailwind CSS
+
+**Install**
+
+Requires Tailwind CSS v4. Set up Tailwind CSS for your framework as in [its guide](https://tailwindcss.com/docs/installation), then add wanoiro:
+
+```sh
+npm install wanoiro
+```
+
+**Use**
+
+Import wanoiro after Tailwind CSS in your main stylesheet. `wanoiro/tailwind` already includes `wanoiro/css`, so there is no need to import both.
+
+```css
+@import "tailwindcss";
+@import "wanoiro/tailwind";
+```
+
+Every color gets color utilities, such as `bg-shikkoku`, and so does every theme token, such as `bg-background` and `text-on-accent`. The token utilities follow the `data-wanoiro-theme` attribute, so switching the attribute switches the theme. Outside an element with the attribute they have no color.
+
+```html
+<html data-wanoiro-theme="sumi">
+  <body class="bg-background text-foreground">
+    <button class="bg-accent text-on-accent">Save</button>
+  </body>
+</html>
+```
+
+### Neovim
+
+**Install**
+
+Requires `termguicolors`, which Neovim 0.10 and later turn on in terminals that support true color. This repository is a Neovim plugin, so install it with your plugin manager.
+
+With [lazy.nvim](https://github.com/folke/lazy.nvim):
+
+```lua
+{
+  "tkwsa/wanoiro",
+  lazy = false,
+  priority = 1000,
+  config = function()
+    vim.cmd.colorscheme("wanoiro-sumi")
+  end,
+}
+```
+
+With the built-in `vim.pack` (Neovim 0.12 or later):
+
+```lua
+vim.pack.add({ "https://github.com/tkwsa/wanoiro" })
+vim.cmd.colorscheme("wanoiro-sumi")
+```
+
+**Use**
+
+Each theme is a colorscheme named `wanoiro-<theme>`: `wanoiro-sumi`, `wanoiro-kasumi`, `wanoiro-homura`, `wanoiro-minori` and `wanoiro-komorebi`. Switch with `:colorscheme wanoiro-kasumi`. Each sets `background` to the theme's appearance, so there is no need to set it yourself.
+
+### Starship
+
+**Install**
+
+Requires [Starship](https://starship.rs). Add the palettes in [`extras/starship/wanoiro.toml`](extras/starship/wanoiro.toml) to the end of your `starship.toml`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/tkwsa/wanoiro/main/extras/starship/wanoiro.toml >> ~/.config/starship.toml
+```
+
+Run it once: TOML does not allow a table twice, so a second run breaks the whole file. To update the palettes, delete the existing `[palettes.wanoiro-*]` tables first. If you set `STARSHIP_CONFIG`, append to that file instead.
+
+**Use**
+
+Pick a palette with `palette` near the top of `starship.toml`, before any table such as `[character]`, and use the token names as colors in styles. Tokens with two words are snake_case, such as `on_accent`.
+
+```toml
+palette = "wanoiro-sumi"
+
+[character]
+success_symbol = "[>](bold accent)"
+error_symbol = "[>](bold error)"
+
+[directory]
+style = "bold secondary"
 ```
 
 ## Development
@@ -120,10 +258,11 @@ Every format is generated from [`src/color.ts`](src/color.ts), [`src/palette.ts`
 
 ```sh
 pnpm install
-pnpm build       # dist/: JS, type definitions, CSS, SCSS, JSON
+pnpm build       # dist/: JS, type definitions, CSS, SCSS, JSON, Tailwind CSS
+pnpm build:extras # colors/ and extras/: Neovim colorschemes and Starship palettes, which are committed
 pnpm typecheck
 pnpm check       # Biome format and lint
-pnpm test        # Color, palette and theme data, generated CSS/SCSS/JSON, and the public API
+pnpm test        # Color, palette and theme data, every generated format, and the public API
 pnpm check:pack  # Type resolution of the packed package (arethetypeswrong)
 ```
 

@@ -1,33 +1,164 @@
 ---
 import { WANOIRO_HEX } from "wanoiro";
+import pkg from "../../../package.json";
 
-const CSS_SAMPLE = `@import "wanoiro/css";
+const PINNED = pkg.version.split(".").slice(0, 2).join(".");
+const REPO = "https://github.com/tkwsa/wanoiro";
+
+type Format = {
+  id: string;
+  title: string;
+  /** Short install note: plain text, with code parts in their own objects */
+  install: readonly (string | { readonly code: string })[];
+  samples: readonly string[];
+};
+
+const FORMATS: readonly Format[] = [
+  {
+    id: "usage-css",
+    title: "CSS custom properties",
+    install: [
+      { code: "npm install wanoiro" },
+      ", or without a bundler load ",
+      { code: `https://cdn.jsdelivr.net/npm/wanoiro@${PINNED}/dist/wanoiro.css` },
+      ".",
+    ],
+    samples: [
+      `@import "wanoiro/css";
 
 .button {
   background: var(--wanoiro-shuiro);
   color: var(--wanoiro-shikkoku);
-}`;
+}`,
+      `<html data-wanoiro-theme="sumi">`,
+      `body {
+  background: var(--wanoiro-background);
+  color: var(--wanoiro-foreground);
+}`,
+    ],
+  },
+  {
+    id: "usage-scss",
+    title: "SCSS",
+    install: [
+      { code: "npm install wanoiro" },
+      ". With the Sass compiler alone, write ",
+      { code: '@use "pkg:wanoiro/scss"' },
+      " and pass ",
+      { code: "--pkg-importer=node" },
+      ".",
+    ],
+    samples: [
+      `@use "sass:map";
+@use "wanoiro/scss" as *;
 
-const SCSS_SAMPLE = `@use "wanoiro/scss" as *;
+.link { color: $wanoiro-asagiiro; }
+.panel { background: map.get($wanoiro-theme-sumi, "surface"); }`,
+    ],
+  },
+  {
+    id: "usage-js",
+    title: "JavaScript / TypeScript",
+    install: [{ code: "npm install wanoiro" }, ". ESM only, with type definitions."],
+    samples: [
+      `import { WANOIRO_HEX, WANOIRO_THEMES } from "wanoiro";
 
-.link { color: $wanoiro-asagiiro; }`;
+WANOIRO_HEX.aiiro; // "${WANOIRO_HEX.aiiro}"
 
-const JS_SAMPLE = `import { WANOIRO_COLORS, WANOIRO_HEX, WANOIRO_PALETTES } from "wanoiro";
+// Themes map tokens to color ids; look up the hex in WANOIRO_HEX.
+const sumi = WANOIRO_THEMES.find((theme) => theme.id === "sumi");
+sumi && WANOIRO_HEX[sumi.colors.accent]; // "${WANOIRO_HEX.shuiro}"`,
+    ],
+  },
+  {
+    id: "usage-json",
+    title: "JSON",
+    install: [
+      { code: "npm install wanoiro" },
+      ". Import attributes need Node.js 18.20 or 20.10 and later.",
+    ],
+    samples: [
+      `import colors from "wanoiro/json" with { type: "json" };
+import themes from "wanoiro/json/themes" with { type: "json" };`,
+    ],
+  },
+  {
+    id: "usage-tailwind",
+    title: "Tailwind CSS",
+    install: [
+      "Requires Tailwind CSS v4. ",
+      { code: "npm install wanoiro" },
+      ", then import it after Tailwind CSS.",
+    ],
+    samples: [
+      `@import "tailwindcss";
+@import "wanoiro/tailwind";`,
+      `<html data-wanoiro-theme="sumi">
+  <body class="bg-background text-foreground">
+    <button class="bg-accent text-on-accent">Save</button>
+  </body>
+</html>`,
+    ],
+  },
+  {
+    id: "usage-neovim",
+    title: "Neovim",
+    install: [
+      "The repository is a Neovim plugin. Install it with your plugin manager, such as lazy.nvim.",
+    ],
+    samples: [
+      `{
+  "tkwsa/wanoiro",
+  lazy = false,
+  priority = 1000,
+  config = function()
+    vim.cmd.colorscheme("wanoiro-sumi")
+  end,
+}`,
+    ],
+  },
+  {
+    id: "usage-starship",
+    title: "Starship",
+    install: [
+      "Append the palettes in ",
+      { code: "extras/starship/wanoiro.toml" },
+      " to your ",
+      { code: "starship.toml" },
+      " once, then pick one with ",
+      { code: "palette" },
+      " before any table.",
+    ],
+    samples: [
+      `palette = "wanoiro-sumi"
 
-WANOIRO_HEX.aiiro; // "${WANOIRO_HEX.aiiro}"`;
+[character]
+success_symbol = "[>](bold accent)"
+error_symbol = "[>](bold error)"`,
+    ],
+  },
+];
 ---
 
 <section id="usage">
   <h2>Usage</h2>
   <p class="lead">
-    Every format is generated from a single source, so the values are always the same.
+    Every format is generated from a single source, so the values are always the same. CSS, SCSS,
+    JavaScript, JSON and Tailwind CSS come from the npm package; Neovim and Starship read their
+    files from <a href={REPO}>the repository</a>. Full instructions are in{" "}
+    <a href={`${REPO}#installation-and-usage`}>the README</a>.
   </p>
-  <h3>CSS custom properties</h3>
-  <pre><code>{CSS_SAMPLE}</code></pre>
-  <h3>SCSS</h3>
-  <pre><code>{SCSS_SAMPLE}</code></pre>
-  <h3>JavaScript / TypeScript</h3>
-  <pre><code>{JS_SAMPLE}</code></pre>
+  {FORMATS.map((f) => (
+    <div class="format" id={f.id}>
+      <h3>{f.title}</h3>
+      <p class="install">
+        {f.install.map((part) => (typeof part === "string" ? part : <code>{part.code}</code>))}
+      </p>
+      {f.samples.map((code) => (
+        <pre set:text={code} />
+      ))}
+    </div>
+  ))}
 </section>
 
 <style>
@@ -42,16 +173,24 @@ WANOIRO_HEX.aiiro; // "${WANOIRO_HEX.aiiro}"`;
     margin: 0 0 24px;
   }
   h3 {
-    margin: 24px 0 8px;
+    margin: 24px 0 4px;
+  }
+  .install {
+    overflow-wrap: anywhere;
+    max-width: 68ch;
+    color: var(--mute);
+    font-size: 15px;
+    margin: 0 0 8px;
   }
   pre {
     background: var(--panel);
     border-radius: 6px;
     padding: 16px;
     overflow-x: auto;
-    font:
-      14px / 1.6 "JetBrains Mono",
-      monospace;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    font-variant-ligatures: none;
     margin: 0 0 16px;
   }
 </style>

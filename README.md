@@ -72,7 +72,7 @@ pnpm install
 pnpm build       # dist/: JS, type definitions, CSS, SCSS, JSON
 pnpm typecheck
 pnpm check       # Biome format and lint
-pnpm test        # Color and palette data, and the public API
+pnpm test        # Color and palette data, generated CSS/SCSS/JSON, and the public API
 pnpm check:pack  # Type resolution of the packed package (arethetypeswrong)
 ```
 

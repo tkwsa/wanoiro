@@ -12,6 +12,15 @@ export const WANOIRO_COLORS = [
     usage: "Base background in dark designs; the strongest text in bright designs.",
   },
   {
+    id: "tetsuguro",
+    name: "Tetsuguro",
+    meaning: "Iron black",
+    palette: "sumi",
+    hex: "#281a14",
+    summary: "A deep brown-black with the warmth of iron.",
+    usage: "Warm base background in dark designs; body text on warm bright backgrounds.",
+  },
+  {
     id: "tetsukon",
     name: "Tetsukon",
     meaning: "Iron navy",
@@ -76,22 +85,13 @@ export const WANOIRO_COLORS = [
   },
   // Kasumi
   {
-    id: "gofuniro",
-    name: "Gofuniro",
-    meaning: "Shell white",
-    palette: "kasumi",
-    hex: "#fffffc",
-    summary: "The bright white of pigment ground from seashells, used in Japanese painting.",
-    usage: "Base background in bright designs; the brightest text in dark designs.",
-  },
-  {
     id: "kinari",
     name: "Kinari",
     meaning: "Unbleached cloth",
     palette: "kasumi",
     hex: "#fbfaf5",
     summary: "The warm off-white of undyed cotton and silk.",
-    usage: "Elevated surfaces such as panels and cards in bright designs.",
+    usage: "Base background and surfaces in bright designs; the brightest text in dark designs.",
   },
   {
     id: "sakurairo",
@@ -239,6 +239,15 @@ export const WANOIRO_COLORS = [
     summary: "The golden brown of a fox's coat.",
     usage: "Muted warm accents and attributes in syntax highlighting.",
   },
+  {
+    id: "torinokoiro",
+    name: "Torinokoiro",
+    meaning: "Eggshell",
+    palette: "minori",
+    hex: "#fff1cf",
+    summary: "The pale cream of an eggshell, which also gave torinoko washi paper its name.",
+    usage: "Selections, highlighted rows and pending states in bright designs.",
+  },
   // Komorebi
   {
     id: "ruriiro",
@@ -257,15 +266,6 @@ export const WANOIRO_COLORS = [
     hex: "#c5c56a",
     summary: "The soft green of whisked matcha tea.",
     usage: "Secondary success states and tags.",
-  },
-  {
-    id: "edomurasaki",
-    name: "Edomurasaki",
-    meaning: "Edo purple",
-    palette: "komorebi",
-    hex: "#745399",
-    summary: "The blue-leaning purple loved by the townspeople of Edo.",
-    usage: "Keywords in syntax highlighting and special badges.",
   },
   {
     id: "asagiiro",

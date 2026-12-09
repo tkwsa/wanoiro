@@ -14,13 +14,13 @@ The colors are grouped into five palettes by role, each named after a scene from
 
 ## Palettes
 
-| Palette  | Meaning                 | Role                                                          | Colors                                                                                            |
-| -------- | ----------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Sumi     | Ink                     | Backgrounds and surfaces in dark designs, text in bright ones | `shikkoku` `tetsukon` `koniro` `sumiiro` `nasukon` `aiiro` `nezumiiro` `rikyunezumi`              |
-| Kasumi   | Spring haze             | Backgrounds and surfaces in bright designs, text in dark ones | `gofuniro` `kinari` `sakurairo` `mizuiro` `fujiiro` `tokiiro` `momoiro`                           |
-| Homura   | Flame                   | Errors, warnings and elements that must stand out             | `beniiro` `hiiro` `shuiro` `daidaiiro` `botaniro` `akaneiro`                                      |
-| Minori   | Harvest                 | Highlights, pending states and warm secondary accents         | `azukiiro` `tanpopoiro` `yamabukiiro` `oudoiro` `kitsuneiro`                                      |
-| Komorebi | Sunlight through leaves | Primary accents, success states and links                     | `ruriiro` `matchairo` `edomurasaki` `asagiiro` `wakakusairo` `uguisuiro` `fukamidori` `sumireiro` |
+| Palette  | Meaning                 | Role                                                          | Colors                                                                                           |
+| -------- | ----------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Sumi     | Ink                     | Backgrounds and surfaces in dark designs, text in bright ones | `shikkoku` `tetsukon` `koniro` `sumiiro` `nasukon` `aiiro` `nezumiiro` `rikyunezumi` `tetsuguro` |
+| Kasumi   | Spring haze             | Backgrounds and surfaces in bright designs, text in dark ones | `kinari` `sakurairo` `mizuiro` `fujiiro` `tokiiro` `momoiro`                                     |
+| Homura   | Flame                   | Errors, warnings and elements that must stand out             | `beniiro` `hiiro` `shuiro` `daidaiiro` `botaniro` `akaneiro`                                     |
+| Minori   | Harvest                 | Highlights, pending states and warm secondary accents         | `azukiiro` `tanpopoiro` `yamabukiiro` `oudoiro` `kitsuneiro` `torinokoiro`                       |
+| Komorebi | Sunlight through leaves | Primary accents, success states and links                     | `ruriiro` `matchairo` `asagiiro` `wakakusairo` `uguisuiro` `fukamidori` `sumireiro`              |
 
 Each color is named by its romanized traditional name, such as `aiiro` for indigo. Hex values, meanings and usage notes for every color are in [`src/color.ts`](src/color.ts), and the palette descriptions are in [`src/palette.ts`](src/palette.ts).
 

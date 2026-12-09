@@ -8,7 +8,9 @@
 
 A palette of traditional Japanese colors, from the lacquer black of urushi ware to the vermilion of shrine gates.
 
-The colors are grouped into five palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration.
+The colors are grouped into five palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration. Five themes built on them assign the colors to semantic tokens such as `background`, `accent` and `keyword`.
+
+The colors and themes are available as CSS custom properties, SCSS, JavaScript / TypeScript, JSON and Tailwind CSS, and the themes also come as Neovim colorschemes and Starship palettes.
 
 > wanoiro is in an early stage. Color values and usage guidelines may change before 1.0.
 

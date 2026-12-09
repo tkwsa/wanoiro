@@ -1,0 +1,239 @@
+---
+import { WANOIRO_THEMES } from "wanoiro";
+import { codeOf, tokenProperty } from "../lib/theme";
+---
+
+<section id="themes">
+  <h2>Themes</h2>
+  <p class="lead">
+    A theme assigns colors to {Object.keys(WANOIRO_THEMES[0].colors).length} semantic tokens, such
+    as <code>background</code>, <code>accent</code> and <code>keyword</code>. Each keeps to a
+    ground, a few text colors and one or two accents. Themes favor traditional color combinations
+    over contrast, and do not guarantee WCAG contrast ratios.
+  </p>
+  <div class="grid">
+    {WANOIRO_THEMES.map((t) => (
+      <article class="theme" id={`theme-${t.id}`} data-wanoiro-theme={t.id}>
+        <div class="head">
+          <h3>
+            {t.name} <span class="mean">{t.meaning}</span>
+          </h3>
+          <span class="badge">{t.appearance}</span>
+        </div>
+        <p class="desc">{t.description}</p>
+        <pre class="code">
+          <code>
+            {codeOf(t.id).map((line) => (
+              <span class:list={["line", { sel: line.selected }]}>
+                {line.tokens.map(([cls, text]) => (
+                  <span class={cls || undefined}>{text}</span>
+                ))}
+              </span>
+            ))}
+          </code>
+        </pre>
+        <div class="actions">
+          <span class="button">Save theme</span>
+          <span class="link">Open palette</span>
+        </div>
+        <ul class="states">
+          <li class="error">error</li>
+          <li class="warning">warning</li>
+          <li class="success">success</li>
+          <li class="info">info</li>
+        </ul>
+        <details>
+          <summary>Tokens</summary>
+          <dl>
+            {Object.entries(t.colors).map(([token, id]) => (
+              <div>
+                <dt>
+                  <span class="chip" style={`background: var(--wanoiro-${tokenProperty(token)})`} />
+                  <code>{token}</code>
+                </dt>
+                <dd>
+                  <a href={`#${id}`}>
+                    <code>{id}</code>
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  section {
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+    margin-top: 40px;
+  }
+  .lead {
+    max-width: 68ch;
+    color: var(--mute);
+    margin: 0 0 24px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 16px;
+  }
+  .theme {
+    background: var(--wanoiro-background);
+    color: var(--wanoiro-foreground);
+    border: 1px solid var(--wanoiro-border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .mean {
+    color: var(--wanoiro-muted);
+    font-size: 15px;
+    font-weight: 400;
+  }
+  .badge {
+    font-size: 12px;
+    color: var(--wanoiro-muted);
+    border: 1px solid var(--wanoiro-border);
+    border-radius: 999px;
+    padding: 0 8px;
+  }
+  .desc {
+    color: var(--wanoiro-muted);
+    margin: 4px 0 16px;
+    font-size: 15px;
+  }
+  .code {
+    background: var(--wanoiro-surface);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    margin: 0 0 16px;
+    font:
+      13px / 1.7 "JetBrains Mono",
+      monospace;
+  }
+  .c {
+    color: var(--wanoiro-comment);
+    font-style: italic;
+  }
+  .k {
+    color: var(--wanoiro-keyword);
+  }
+  .f {
+    color: var(--wanoiro-function);
+  }
+  .t {
+    color: var(--wanoiro-type);
+  }
+  .n {
+    color: var(--wanoiro-number);
+  }
+  .s {
+    color: var(--wanoiro-string);
+  }
+  /* The markup is indented for readability: collapse that whitespace and keep only the tokens' own */
+  .code,
+  .code code {
+    white-space: normal;
+  }
+  .line {
+    display: block;
+  }
+  .line > span {
+    white-space: pre;
+  }
+  .sel {
+    background: var(--wanoiro-selection);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    font-size: 14px;
+  }
+  .button {
+    background: var(--wanoiro-accent);
+    color: var(--wanoiro-on-accent);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-weight: 500;
+  }
+  .link {
+    color: var(--wanoiro-secondary);
+    text-decoration: underline;
+  }
+  .states {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 14px;
+    font-size: 13px;
+  }
+  .states li {
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 0 8px;
+  }
+  .error {
+    color: var(--wanoiro-error);
+  }
+  .warning {
+    color: var(--wanoiro-warning);
+  }
+  .success {
+    color: var(--wanoiro-success);
+  }
+  .info {
+    color: var(--wanoiro-info);
+  }
+  summary {
+    cursor: pointer;
+    color: var(--wanoiro-muted);
+    font-size: 14px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 4px 16px;
+    margin: 10px 0 0;
+    font-size: 13px;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  dd {
+    margin: 0;
+  }
+  dd a {
+    color: var(--wanoiro-muted);
+  }
+  .chip {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid var(--wanoiro-border);
+  }
+  summary:focus-visible {
+    outline: 3px solid var(--wanoiro-accent);
+    outline-offset: 2px;
+  }
+</style>

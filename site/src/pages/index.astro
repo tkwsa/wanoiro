@@ -1,10 +1,11 @@
 ---
-import { WANOIRO_COLORS, WANOIRO_PALETTES } from "wanoiro";
+import { WANOIRO_COLORS, WANOIRO_PALETTES, WANOIRO_THEMES } from "wanoiro";
 import pkg from "../../../package.json";
 import CopyToast from "../components/copy-toast.astro";
 import OverviewBar from "../components/overview-bar.astro";
 import PaletteSection from "../components/palette-section.astro";
 import SiteHeader from "../components/site-header.astro";
+import ThemeSection from "../components/theme-section.astro";
 import UsageSection from "../components/usage-section.astro";
 import BaseLayout from "../layouts/base-layout.astro";
 import { colorsOf } from "../lib/palette";
@@ -13,12 +14,15 @@ import { colorsOf } from "../lib/palette";
 <BaseLayout>
   <SiteHeader />
   <main>
-    <h1>Colors and Palettes</h1>
+    <h1>Colors, Palettes and Themes</h1>
     <p class="intro">
       wanoiro is a palette of {WANOIRO_COLORS.length} traditional Japanese colors, from the lacquer
       black of urushi ware to the vermilion of shrine gates. The colors are grouped into{" "}
       {WANOIRO_PALETTES.length} palettes by role, each named after a scene from Japanese nature, so
       they work together in UI design, syntax highlighting and illustration.
+      {WANOIRO_THEMES.length}{" "}
+      themes built on them assign the colors to semantic tokens, for CSS, SCSS, Tailwind CSS, Neovim
+      and Starship.
     </p>
     <p class="note">
       <strong>This is a living document.</strong> wanoiro is in an early stage (version{" "}
@@ -30,6 +34,7 @@ import { colorsOf } from "../lib/palette";
     </p>
     <OverviewBar />
     {WANOIRO_PALETTES.map((p) => <PaletteSection palette={p} colors={colorsOf(p.id)} />)}
+    <ThemeSection />
     <UsageSection />
   </main>
   <footer>wanoiro v{pkg.version}. Released under the MIT License.</footer>

@@ -66,9 +66,11 @@ Bundlers such as Vite and webpack resolve `wanoiro/css` through the package `exp
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanoiro/dist/wanoiro.css">
 ```
 
+Color values may change before 1.0, so pin a version in production, such as `wanoiro@0.3`.
+
 **Use**
 
-Every color is a custom property named after its id.
+Every color is a custom property named `--wanoiro-<id>`.
 
 ```css
 @import "wanoiro/css";
@@ -104,7 +106,7 @@ Bundlers such as Vite and webpack resolve `wanoiro/scss`. With the Sass compiler
 
 **Use**
 
-Every color is a variable named after its id.
+Every color is a variable named `$wanoiro-<id>`.
 
 ```scss
 @use "wanoiro/scss" as *;
@@ -157,7 +159,7 @@ npm install wanoiro
 
 **Use**
 
-`wanoiro/json` is the list of colors, and `wanoiro/json/themes` the list of themes. Themes refer to colors by id.
+`wanoiro/json` is the list of colors, and `wanoiro/json/themes` the list of themes. Themes refer to colors by id. Import attributes (`with { type: "json" }`) need Node.js 18.20 or 20.10 and later.
 
 ```ts
 import colors from "wanoiro/json" with { type: "json" };
@@ -232,6 +234,8 @@ Requires [Starship](https://starship.rs). Add the palettes in [`extras/starship/
 ```sh
 curl -fsSL https://raw.githubusercontent.com/tkwsa/wanoiro/main/extras/starship/wanoiro.toml >> ~/.config/starship.toml
 ```
+
+Run it once: TOML does not allow a table twice, so a second run breaks the whole file. To update the palettes, delete the existing `[palettes.wanoiro-*]` tables first. If you set `STARSHIP_CONFIG`, append to that file instead.
 
 **Use**
 

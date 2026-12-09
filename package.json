@@ -24,7 +24,8 @@
       "default": "./dist/wanoiro.css"
     },
     "./scss": "./dist/_wanoiro.scss",
-    "./json": "./dist/wanoiro.json"
+    "./json": "./dist/wanoiro.json",
+    "./json/themes": "./dist/wanoiro-themes.json"
   },
   "files": [
     "dist"

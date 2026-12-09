@@ -116,7 +116,7 @@ import themes from "wanoiro/json/themes" with { type: "json" };
 
 ### Tailwind CSS
 
-For Tailwind CSS v4. Import it after Tailwind to get a color utility for every color, such as `bg-shikkoku`, and for every theme token, such as `bg-background` and `text-on-accent`. The token utilities follow the `data-wanoiro-theme` attribute, so switching the attribute switches the theme.
+For Tailwind CSS v4. Import it after Tailwind to get a color utility for every color, such as `bg-shikkoku`, and for every theme token, such as `bg-background` and `text-on-accent`. The token utilities follow the `data-wanoiro-theme` attribute, so switching the attribute switches the theme; outside an element with the attribute they have no color. `wanoiro/tailwind` already includes `wanoiro/css`, so there is no need to import both.
 
 ```css
 @import "tailwindcss";

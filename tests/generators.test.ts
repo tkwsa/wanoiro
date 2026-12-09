@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { toCss } from "../scripts/generators/css.ts";
 import { toJson, toThemesJson } from "../scripts/generators/json.ts";
-import { toNeovim } from "../scripts/generators/neovim.ts";
+import { mix, toNeovim } from "../scripts/generators/neovim.ts";
 import { toScss } from "../scripts/generators/scss.ts";
 import { toStarship } from "../scripts/generators/starship.ts";
 import { toTailwind } from "../scripts/generators/tailwind.ts";
@@ -98,6 +98,14 @@ describe("toTailwind", () => {
       assert.ok(tailwind.includes(`  --color-${name}: var(--wanoiro-${name});`));
     });
   }
+});
+
+describe("mix", () => {
+  test("指定した割合で base に重ねる", () => {
+    assert.equal(mix("#ffffff", "#000000", 0.25), "#404040");
+    assert.equal(mix("#ff0000", "#0000ff", 0), "#0000ff");
+    assert.equal(mix("#ff0000", "#0000ff", 1), "#ff0000");
+  });
 });
 
 describe("toNeovim", () => {

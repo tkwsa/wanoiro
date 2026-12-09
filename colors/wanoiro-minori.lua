@@ -25,6 +25,12 @@ local c = {
   ["type"] = "#165e83",
 }
 
+local tint = {
+  ["success"] = "#e1dfc5",
+  ["warning"] = "#edddc9",
+  ["error"] = "#eac6c3",
+}
+
 local hl = function(group, opts)
   vim.api.nvim_set_hl(0, group, opts)
 end
@@ -34,6 +40,7 @@ hl("NormalFloat", { fg = c["foreground"], bg = c["surface"] })
 hl("FloatBorder", { fg = c["border"], bg = c["surface"] })
 hl("FloatTitle", { fg = c["accent"], bg = c["surface"], bold = true })
 hl("Cursor", { fg = c["background"], bg = c["foreground"] })
+hl("lCursor", { fg = c["background"], bg = c["foreground"] })
 hl("CursorLine", { bg = c["surface"] })
 hl("CursorColumn", { bg = c["surface"] })
 hl("ColorColumn", { bg = c["surface"] })
@@ -58,6 +65,10 @@ hl("TabLine", { fg = c["muted"], bg = c["surface"] })
 hl("TabLineSel", { fg = c["foreground"], bg = c["background"], bold = true })
 hl("TabLineFill", { bg = c["surface"] })
 hl("WinSeparator", { fg = c["border"] })
+hl("WinBar", { fg = c["foreground"], bg = c["background"], bold = true })
+hl("WinBarNC", { fg = c["muted"], bg = c["background"] })
+hl("QuickFixLine", { bg = c["selection"], bold = true })
+hl("Conceal", { fg = c["muted"] })
 hl("NonText", { fg = c["border"] })
 hl("Whitespace", { fg = c["border"] })
 hl("EndOfBuffer", { fg = c["background"] })
@@ -68,6 +79,7 @@ hl("MoreMsg", { fg = c["info"] })
 hl("ModeMsg", { fg = c["foreground"], bold = true })
 hl("ErrorMsg", { fg = c["error"] })
 hl("WarningMsg", { fg = c["warning"] })
+hl("OkMsg", { fg = c["success"] })
 hl("SpellBad", { sp = c["error"], undercurl = true })
 hl("SpellCap", { sp = c["warning"], undercurl = true })
 hl("SpellLocal", { sp = c["info"], undercurl = true })
@@ -108,10 +120,11 @@ hl("DiagnosticUnderlineWarn", { sp = c["warning"], undercurl = true })
 hl("DiagnosticUnderlineInfo", { sp = c["info"], undercurl = true })
 hl("DiagnosticUnderlineHint", { sp = c["muted"], undercurl = true })
 hl("DiagnosticUnderlineOk", { sp = c["success"], undercurl = true })
+hl("DiagnosticDeprecated", { sp = c["muted"], strikethrough = true })
 hl("Added", { fg = c["success"] })
 hl("Changed", { fg = c["warning"] })
 hl("Removed", { fg = c["error"] })
-hl("DiffAdd", { fg = c["success"], bg = c["surface"] })
-hl("DiffChange", { fg = c["warning"], bg = c["surface"] })
-hl("DiffDelete", { fg = c["error"], bg = c["surface"] })
+hl("DiffAdd", { bg = tint["success"] })
+hl("DiffChange", { bg = tint["warning"] })
+hl("DiffDelete", { fg = c["error"], bg = tint["error"] })
 hl("DiffText", { bg = c["selection"] })

@@ -8,8 +8,8 @@ const REPO = "https://github.com/tkwsa/wanoiro";
 type Format = {
   id: string;
   title: string;
-  /** Short install note; plain text */
-  install: string;
+  /** Short install note: plain text, with code parts in their own objects */
+  install: readonly (string | { readonly code: string })[];
   samples: readonly string[];
 };
 
@@ -17,7 +17,12 @@ const FORMATS: readonly Format[] = [
   {
     id: "usage-css",
     title: "CSS custom properties",
-    install: `npm install wanoiro, or load https://cdn.jsdelivr.net/npm/wanoiro@${PINNED}/dist/wanoiro.css without a bundler.`,
+    install: [
+      { code: "npm install wanoiro" },
+      ", or without a bundler load ",
+      { code: `https://cdn.jsdelivr.net/npm/wanoiro@${PINNED}/dist/wanoiro.css` },
+      ".",
+    ],
     samples: [
       `@import "wanoiro/css";
 
@@ -25,10 +30,8 @@ const FORMATS: readonly Format[] = [
   background: var(--wanoiro-shuiro);
   color: var(--wanoiro-shikkoku);
 }`,
-      `<!-- Set a theme on an element; its tokens are defined inside it -->
-<html data-wanoiro-theme="sumi">
-
-body {
+      `<html data-wanoiro-theme="sumi">`,
+      `body {
   background: var(--wanoiro-background);
   color: var(--wanoiro-foreground);
 }`,
@@ -37,8 +40,14 @@ body {
   {
     id: "usage-scss",
     title: "SCSS",
-    install:
-      'npm install wanoiro. With the Sass compiler alone, write @use "pkg:wanoiro/scss" and pass --pkg-importer=node.',
+    install: [
+      { code: "npm install wanoiro" },
+      ". With the Sass compiler alone, write ",
+      { code: '@use "pkg:wanoiro/scss"' },
+      " and pass ",
+      { code: "--pkg-importer=node" },
+      ".",
+    ],
     samples: [
       `@use "sass:map";
 @use "wanoiro/scss" as *;
@@ -50,7 +59,7 @@ body {
   {
     id: "usage-js",
     title: "JavaScript / TypeScript",
-    install: "npm install wanoiro. ESM only, with type definitions.",
+    install: [{ code: "npm install wanoiro" }, ". ESM only, with type definitions."],
     samples: [
       `import { WANOIRO_HEX, WANOIRO_THEMES } from "wanoiro";
 
@@ -64,7 +73,10 @@ sumi && WANOIRO_HEX[sumi.colors.accent]; // "${WANOIRO_HEX.shuiro}"`,
   {
     id: "usage-json",
     title: "JSON",
-    install: "npm install wanoiro. Import attributes need Node.js 18.20 or 20.10 and later.",
+    install: [
+      { code: "npm install wanoiro" },
+      ". Import attributes need Node.js 18.20 or 20.10 and later.",
+    ],
     samples: [
       `import colors from "wanoiro/json" with { type: "json" };
 import themes from "wanoiro/json/themes" with { type: "json" };`,
@@ -73,7 +85,11 @@ import themes from "wanoiro/json/themes" with { type: "json" };`,
   {
     id: "usage-tailwind",
     title: "Tailwind CSS",
-    install: "Requires Tailwind CSS v4. npm install wanoiro, then import it after Tailwind CSS.",
+    install: [
+      "Requires Tailwind CSS v4. ",
+      { code: "npm install wanoiro" },
+      ", then import it after Tailwind CSS.",
+    ],
     samples: [
       `@import "tailwindcss";
 @import "wanoiro/tailwind";`,
@@ -87,8 +103,9 @@ import themes from "wanoiro/json/themes" with { type: "json" };`,
   {
     id: "usage-neovim",
     title: "Neovim",
-    install:
+    install: [
       "The repository is a Neovim plugin. Install it with your plugin manager, such as lazy.nvim.",
+    ],
     samples: [
       `{
   "tkwsa/wanoiro",
@@ -103,8 +120,15 @@ import themes from "wanoiro/json/themes" with { type: "json" };`,
   {
     id: "usage-starship",
     title: "Starship",
-    install:
-      "Append the palettes in extras/starship/wanoiro.toml to your starship.toml once, then pick one with palette.",
+    install: [
+      "Append the palettes in ",
+      { code: "extras/starship/wanoiro.toml" },
+      " to your ",
+      { code: "starship.toml" },
+      " once, then pick one with ",
+      { code: "palette" },
+      " before any table.",
+    ],
     samples: [
       `palette = "wanoiro-sumi"
 
@@ -127,7 +151,9 @@ error_symbol = "[>](bold error)"`,
   {FORMATS.map((f) => (
     <div class="format" id={f.id}>
       <h3>{f.title}</h3>
-      <p class="install">{f.install}</p>
+      <p class="install">
+        {f.install.map((part) => (typeof part === "string" ? part : <code>{part.code}</code>))}
+      </p>
       {f.samples.map((code) => (
         <pre set:text={code} />
       ))}
@@ -150,6 +176,7 @@ error_symbol = "[>](bold error)"`,
     margin: 24px 0 4px;
   }
   .install {
+    overflow-wrap: anywhere;
     max-width: 68ch;
     color: var(--mute);
     font-size: 15px;
@@ -160,9 +187,10 @@ error_symbol = "[>](bold error)"`,
     border-radius: 6px;
     padding: 16px;
     overflow-x: auto;
-    font:
-      14px / 1.6 "JetBrains Mono",
-      monospace;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    font-variant-ligatures: none;
     margin: 0 0 16px;
   }
 </style>

@@ -33,8 +33,12 @@ import { codeOf, tokenProperty } from "../lib/theme";
           </code>
         </pre>
         <div class="actions">
-          <span class="button">Save theme</span>
-          <span class="link">Open palette</span>
+          <span class="button" aria-hidden="true">
+            Save theme
+          </span>
+          <a class="link" href={`#${t.id}`}>
+            Open the {t.name} palette
+          </a>
         </div>
         <ul class="states">
           <li class="error">error</li>
@@ -117,9 +121,10 @@ import { codeOf, tokenProperty } from "../lib/theme";
     padding: 12px 14px;
     overflow-x: auto;
     margin: 0 0 16px;
-    font:
-      13px / 1.7 "JetBrains Mono",
-      monospace;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    font-variant-ligatures: none;
   }
   .c {
     color: var(--wanoiro-comment);

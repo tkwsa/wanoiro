@@ -6,7 +6,8 @@ import { toKebab } from "./token.ts";
 /**
  * Embeds id, hex and meaning unescaped. Expects ids matching /^[a-z]+$/, #rrggbb hex values,
  * and meanings without newlines or "*\/"; tests/color.test.ts checks this for WANOIRO_COLORS.
- * Theme tokens refer to the color variables, so a theme follows any change to a color's hex.
+ * Theme ids are embedded the same way and must also match /^[a-z]+$/; tests/theme.test.ts checks this.
+ * Theme tokens refer to the color variables, so a theme follows a color's hex changed at build time.
  */
 export const toCss = (colors: readonly WanoiroColor[], themes: readonly WanoiroTheme[]): string =>
   [

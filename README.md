@@ -26,7 +26,7 @@ Each color is named by its romanized traditional name, such as `aiiro` for indig
 
 ## Themes
 
-A theme assigns colors to 19 semantic tokens for one mood. Each theme is named after the palette it is built around, but may use colors from any palette. Every theme keeps to a ground, a few text colors and one or two accents, and gives the remaining tokens muted grays and browns.
+A theme assigns colors to 19 semantic tokens for one mood. Each theme is named after the palette it is built around, but may use colors from any palette. Every theme keeps to a ground, a few text colors and one or two accents.
 
 | Theme    | Meaning                 | Appearance | Ground                  | Accents                 |
 | -------- | ----------------------- | ---------- | ----------------------- | ----------------------- |
@@ -44,7 +44,7 @@ Tokens:
 - States: `error` `warning` `success` `info`
 - Syntax: `keyword` `string` `function` `number` `type`
 
-Themes favor the look of traditional color combinations over contrast, and do not guarantee WCAG contrast ratios for tokens other than `foreground`. The full assignments are in [`src/theme.ts`](src/theme.ts).
+Themes favor the look of traditional color combinations over contrast, and do not guarantee WCAG contrast ratios. The full assignments are in [`src/theme.ts`](src/theme.ts).
 
 ## Usage
 
@@ -64,7 +64,7 @@ The CSS and SCSS paths below are resolved through the package `exports`, which b
 Each theme sets its tokens as custom properties, such as `--wanoiro-background` and `--wanoiro-on-accent`, on elements with a `data-wanoiro-theme` attribute. It also sets `color-scheme` to the theme's appearance.
 
 ```html
-<body data-wanoiro-theme="sumi">
+<html data-wanoiro-theme="sumi">
 ```
 
 ```css

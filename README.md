@@ -114,16 +114,61 @@ import colors from "wanoiro/json" with { type: "json" };
 import themes from "wanoiro/json/themes" with { type: "json" };
 ```
 
+### Tailwind CSS
+
+For Tailwind CSS v4. Import it after Tailwind to get a color utility for every color, such as `bg-shikkoku`, and for every theme token, such as `bg-background` and `text-on-accent`. The token utilities follow the `data-wanoiro-theme` attribute, so switching the attribute switches the theme.
+
+```css
+@import "tailwindcss";
+@import "wanoiro/tailwind";
+```
+
+```html
+<html data-wanoiro-theme="sumi">
+  <body class="bg-background text-foreground">
+    <button class="bg-accent text-on-accent">Save</button>
+  </body>
+</html>
+```
+
+### Neovim
+
+The repository is also a Neovim plugin: [`colors/`](colors) holds one colorscheme per theme, named `wanoiro-<theme>`. Each sets `background` to the theme's appearance. With [lazy.nvim](https://github.com/folke/lazy.nvim):
+
+```lua
+{
+  "tkwsa/wanoiro",
+  lazy = false,
+  priority = 1000,
+  config = function()
+    vim.cmd.colorscheme("wanoiro-sumi")
+  end,
+}
+```
+
+### Starship
+
+[`extras/starship/wanoiro.toml`](extras/starship/wanoiro.toml) holds a [Starship](https://starship.rs) palette per theme. Copy the palettes into `starship.toml`, pick one, and use the token names in styles. Tokens with two words are snake_case, such as `on_accent`.
+
+```toml
+palette = "wanoiro-sumi"
+
+[character]
+success_symbol = "[>](bold accent)"
+error_symbol = "[>](bold error)"
+```
+
 ## Development
 
 Every format is generated from [`src/color.ts`](src/color.ts), [`src/palette.ts`](src/palette.ts) and [`src/theme.ts`](src/theme.ts), the single source of the colors, palettes and themes.
 
 ```sh
 pnpm install
-pnpm build       # dist/: JS, type definitions, CSS, SCSS, JSON
+pnpm build       # dist/: JS, type definitions, CSS, SCSS, JSON, Tailwind CSS
+pnpm build:extras # colors/ and extras/: Neovim colorschemes and Starship palettes, which are committed
 pnpm typecheck
 pnpm check       # Biome format and lint
-pnpm test        # Color, palette and theme data, generated CSS/SCSS/JSON, and the public API
+pnpm test        # Color, palette and theme data, every generated format, and the public API
 pnpm check:pack  # Type resolution of the packed package (arethetypeswrong)
 ```
 

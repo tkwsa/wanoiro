@@ -24,6 +24,7 @@
       "default": "./dist/wanoiro.css"
     },
     "./scss": "./dist/_wanoiro.scss",
+    "./tailwind": "./dist/wanoiro.tailwind.css",
     "./json": "./dist/wanoiro.json",
     "./json/themes": "./dist/wanoiro-themes.json"
   },
@@ -43,6 +44,7 @@
   },
   "scripts": {
     "build": "node scripts/build.ts && tsc -p tsconfig.build.json",
+    "build:extras": "node scripts/build-extras.ts",
     "build:site": "pnpm build && pnpm --filter wanoiro-site build",
     "dev:site": "pnpm build && pnpm --filter wanoiro-site dev",
     "check:site": "pnpm build && pnpm --filter wanoiro-site check",
@@ -51,7 +53,7 @@
     "format": "biome format --write .",
     "check": "biome check .",
     "check:fix": "biome check --write .",
-    "check:pack": "pnpm pack --out wanoiro.tgz && attw wanoiro.tgz --profile esm-only --exclude-entrypoints ./scss",
+    "check:pack": "pnpm pack --out wanoiro.tgz && attw wanoiro.tgz --profile esm-only --exclude-entrypoints ./scss ./tailwind",
     "prepack": "pnpm test && pnpm build",
     "test": "node --test \"tests/**/*.test.ts\""
   },

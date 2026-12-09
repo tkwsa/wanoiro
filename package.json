@@ -1,7 +1,7 @@
 {
   "name": "wanoiro",
   "version": "0.2.0",
-  "description": "A palette of traditional Japanese colors",
+  "description": "Traditional Japanese colors and themes for CSS, SCSS, Tailwind CSS, Neovim and Starship",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -37,7 +37,13 @@
     "japanese",
     "traditional-colors",
     "css",
-    "scss"
+    "scss",
+    "theme",
+    "colorscheme",
+    "design-tokens",
+    "tailwindcss",
+    "neovim",
+    "starship"
   ],
   "engines": {
     "node": ">=18"

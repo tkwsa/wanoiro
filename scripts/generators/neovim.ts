@@ -1,6 +1,6 @@
 import { WANOIRO_HEX, type WanoiroTheme, type WanoiroThemeToken } from "../../src/index.ts";
 import { WANOIRO_THEME_TOKENS } from "../../src/theme-token.ts";
-import { PREFIX } from "./prefix.ts";
+import { toThemeName } from "./token.ts";
 
 type Highlight = {
   readonly fg?: WanoiroThemeToken;
@@ -107,52 +107,13 @@ const HIGHLIGHTS: Readonly<Record<string, Highlight>> = {
   DiffText: { bg: "selection" },
 };
 
-// Lua reserved words cannot be bare table keys, and "function" is a token name.
-const LUA_KEYWORDS: ReadonlySet<string> = new Set([
-  "and",
-  "break",
-  "do",
-  "else",
-  "elseif",
-  "end",
-  "false",
-  "for",
-  "function",
-  "goto",
-  "if",
-  "in",
-  "local",
-  "nil",
-  "not",
-  "or",
-  "repeat",
-  "return",
-  "then",
-  "true",
-  "until",
-  "while",
-]);
-const luaKey = (token: WanoiroThemeToken): string =>
-  LUA_KEYWORDS.has(token) ? `["${token}"]` : token;
-const luaRef = (token: WanoiroThemeToken): string =>
-  LUA_KEYWORDS.has(token) ? `c["${token}"]` : `c.${token}`;
-
-const KEYS = ["fg", "bg", "sp"] as const;
-const FLAGS = ["bold", "italic", "underline", "undercurl", "reverse"] as const;
-
+// Keys are always quoted: "function" is a token name and a Lua reserved word.
 const toLuaTable = (highlight: Highlight): string => {
-  const fields = [
-    ...KEYS.flatMap((key) => {
-      const token = highlight[key];
-      return token ? [`${key} = ${luaRef(token)}`] : [];
-    }),
-    ...FLAGS.flatMap((flag) => (highlight[flag] ? [`${flag} = true`] : [])),
-  ];
+  const fields = Object.entries(highlight).map(([key, value]) =>
+    value === true ? `${key} = true` : `${key} = c["${value}"]`,
+  );
   return `{ ${fields.join(", ")} }`;
 };
-
-/** Name of the colorscheme, as passed to `:colorscheme`. */
-export const toNeovimName = (theme: WanoiroTheme): string => `${PREFIX}-${theme.id}`;
 
 /**
  * Neovim colorscheme in Lua for `colors/<name>.lua`. Expects theme ids matching /^[a-z]+$/;
@@ -163,11 +124,11 @@ export const toNeovim = (theme: WanoiroTheme): string =>
     "-- Generated from wanoiro (scripts/build-extras.ts). Do not edit by hand.",
     'vim.cmd("highlight clear")',
     `vim.o.background = "${theme.appearance}"`,
-    `vim.g.colors_name = "${toNeovimName(theme)}"`,
+    `vim.g.colors_name = "${toThemeName(theme)}"`,
     "",
     "local c = {",
     ...WANOIRO_THEME_TOKENS.map(
-      (token) => `  ${luaKey(token)} = "${WANOIRO_HEX[theme.colors[token]]}",`,
+      (token) => `  ["${token}"] = "${WANOIRO_HEX[theme.colors[token]]}",`,
     ),
     "}",
     "",

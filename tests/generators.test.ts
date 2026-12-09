@@ -4,9 +4,9 @@ import { toCss } from "../scripts/generators/css.ts";
 import { toJson, toThemesJson } from "../scripts/generators/json.ts";
 import { toNeovim } from "../scripts/generators/neovim.ts";
 import { toScss } from "../scripts/generators/scss.ts";
-import { toSnake, toStarship } from "../scripts/generators/starship.ts";
+import { toStarship } from "../scripts/generators/starship.ts";
 import { toTailwind } from "../scripts/generators/tailwind.ts";
-import { toKebab } from "../scripts/generators/token.ts";
+import { toKebab, toSnake } from "../scripts/generators/token.ts";
 import { WANOIRO_COLORS, WANOIRO_HEX, WANOIRO_THEMES } from "../src/index.ts";
 import { WANOIRO_THEME_TOKENS } from "../src/theme-token.ts";
 
@@ -108,12 +108,10 @@ describe("toNeovim", () => {
       assert.ok(lua.includes(`vim.o.background = "${theme.appearance}"`));
     });
 
-    test(`${theme.id} が全トークンの hex を持ち、予約語は括弧で書く`, () => {
+    test(`${theme.id} が全トークンの hex をクォートしたキーで持つ`, () => {
       for (const token of WANOIRO_THEME_TOKENS) {
-        const key = token === "function" ? `["function"]` : token;
-        assert.ok(lua.includes(`  ${key} = "${WANOIRO_HEX[theme.colors[token]]}",`), token);
+        assert.ok(lua.includes(`  ["${token}"] = "${WANOIRO_HEX[theme.colors[token]]}",`), token);
       }
-      assert.doesNotMatch(lua, /c\.function\b|^\s*function = /m);
     });
   }
 });

@@ -1,3 +1,4 @@
 # Generated files are compared byte for byte by tests/extras.test.ts.
 colors/*.lua text eol=lf
 extras/**/*.toml text eol=lf
+extras/**/*.conf text eol=lf

@@ -6,6 +6,7 @@ import { mix, toNeovim } from "../scripts/generators/neovim.ts";
 import { toScss } from "../scripts/generators/scss.ts";
 import { toStarship } from "../scripts/generators/starship.ts";
 import { toTailwind } from "../scripts/generators/tailwind.ts";
+import { toTmux, toTmuxOption } from "../scripts/generators/tmux.ts";
 import { toKebab, toSnake } from "../scripts/generators/token.ts";
 import { toWezterm } from "../scripts/generators/wezterm.ts";
 import { WANOIRO_COLORS, WANOIRO_HEX, WANOIRO_THEMES } from "../src/index.ts";
@@ -166,6 +167,35 @@ describe("toWezterm", () => {
         const colors = list(key);
         assert.equal(colors.length, 8, key);
         assert.deepEqual(colors.slice(1, 4), [hex("error"), hex("success"), hex("warning")]);
+      }
+    });
+  }
+});
+
+describe("toTmux", () => {
+  test("toTmuxOption がトークンを @wanoiro- 付きの kebab-case にする", () => {
+    assert.equal(toTmuxOption("onAccent"), "@wanoiro-on-accent");
+  });
+
+  for (const theme of WANOIRO_THEMES) {
+    const conf = toTmux(theme);
+    const hex = (token: keyof typeof theme.colors): string => WANOIRO_HEX[theme.colors[token]];
+
+    test(`${theme.id} が全トークンの hex をユーザーオプションに持つ`, () => {
+      for (const token of WANOIRO_THEME_TOKENS) {
+        assert.ok(conf.includes(`set -g ${toTmuxOption(token)} "${hex(token)}"\n`), token);
+      }
+    });
+
+    test(`${theme.id} がステータスラインを surface の上に foreground で描く`, () => {
+      assert.ok(
+        conf.includes(`set -g status-style "fg=${hex("foreground")},bg=${hex("surface")}"\n`),
+      );
+    });
+
+    test(`${theme.id} の各行が set -g と option と二重引用符の値だけでできている`, () => {
+      for (const line of conf.split("\n").filter((l) => l !== "" && !l.startsWith("#"))) {
+        assert.match(line, /^set -g [@a-z-]+ "[^"]+"$/, line);
       }
     });
   }

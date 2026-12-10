@@ -10,7 +10,7 @@ A palette of traditional Japanese colors, from the lacquer black of urushi ware 
 
 The colors are grouped into five palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration. Five themes built on them assign the colors to semantic tokens such as `background`, `accent` and `keyword`.
 
-The colors and themes are available as CSS custom properties, SCSS, JavaScript / TypeScript, JSON and Tailwind CSS, and the themes also come as Neovim colorschemes and Starship palettes.
+The colors and themes are available as CSS custom properties, SCSS, JavaScript / TypeScript, JSON and Tailwind CSS, and the themes also come as Neovim colorschemes, Starship palettes and WezTerm color schemes.
 
 > wanoiro is in an early stage. Color values and usage guidelines may change before 1.0.
 
@@ -50,7 +50,7 @@ Themes favor the look of traditional color combinations over contrast, and do no
 
 ## Installation and usage
 
-CSS, SCSS, JavaScript / TypeScript, JSON and Tailwind CSS come from the npm package. Neovim and Starship read their files from this repository.
+CSS, SCSS, JavaScript / TypeScript, JSON and Tailwind CSS come from the npm package. Neovim, Starship and WezTerm read their files from this repository.
 
 ### CSS custom properties
 
@@ -252,6 +252,32 @@ error_symbol = "[>](bold error)"
 style = "bold secondary"
 ```
 
+### WezTerm
+
+**Install**
+
+Requires [WezTerm](https://wezterm.org). Each theme is a color scheme file in [`extras/wezterm/`](extras/wezterm). Put the files in `~/.config/wezterm/colors`, which WezTerm reads by default:
+
+```sh
+mkdir -p ~/.config/wezterm/colors
+for theme in sumi kasumi homura minori komorebi; do
+  curl -fsSL -o ~/.config/wezterm/colors/wanoiro-$theme.toml \
+    https://raw.githubusercontent.com/tkwsa/wanoiro/main/extras/wezterm/wanoiro-$theme.toml
+done
+```
+
+Running it again overwrites the files with the latest ones. To read them from a clone of this repository instead, add its `extras/wezterm` to `config.color_scheme_dirs`.
+
+**Use**
+
+Each theme is a color scheme named `wanoiro-<theme>`. Pick one in `wezterm.lua`:
+
+```lua
+config.color_scheme = "wanoiro-sumi"
+```
+
+Red, green and yellow in the ANSI palette are the theme's `error`, `success` and `warning`. No token stands for blue, magenta and cyan, so these come from fixed colors, one set for dark themes and one for light. With the default fancy tab bar, the title bar behind the tabs takes its color from `window_frame`, which a color scheme does not set. Set `config.window_frame` yourself, or use the retro tab bar (`use_fancy_tab_bar = false`) to color the whole bar.
+
 ## Development
 
 Every format is generated from [`src/color.ts`](src/color.ts), [`src/palette.ts`](src/palette.ts) and [`src/theme.ts`](src/theme.ts), the single source of the colors, palettes and themes.
@@ -259,7 +285,7 @@ Every format is generated from [`src/color.ts`](src/color.ts), [`src/palette.ts`
 ```sh
 pnpm install
 pnpm build       # dist/: JS, type definitions, CSS, SCSS, JSON, Tailwind CSS
-pnpm build:extras # colors/ and extras/: Neovim colorschemes and Starship palettes, which are committed
+pnpm build:extras # colors/ and extras/: Neovim colorschemes, Starship palettes and WezTerm color schemes, which are committed
 pnpm typecheck
 pnpm check       # Biome format and lint
 pnpm test        # Color, palette and theme data, every generated format, and the public API

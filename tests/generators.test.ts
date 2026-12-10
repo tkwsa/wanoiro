@@ -7,6 +7,7 @@ import { toScss } from "../scripts/generators/scss.ts";
 import { toStarship } from "../scripts/generators/starship.ts";
 import { toTailwind } from "../scripts/generators/tailwind.ts";
 import { toKebab, toSnake } from "../scripts/generators/token.ts";
+import { toWezterm } from "../scripts/generators/wezterm.ts";
 import { WANOIRO_COLORS, WANOIRO_HEX, WANOIRO_THEMES } from "../src/index.ts";
 import { WANOIRO_THEME_TOKENS } from "../src/theme-token.ts";
 
@@ -136,6 +137,35 @@ describe("toStarship", () => {
       assert.ok(block, theme.id);
       for (const token of WANOIRO_THEME_TOKENS) {
         assert.ok(block.includes(`${toSnake(token)} = "${WANOIRO_HEX[theme.colors[token]]}"`));
+      }
+    });
+  }
+});
+
+describe("toWezterm", () => {
+  for (const theme of WANOIRO_THEMES) {
+    const toml = toWezterm(theme);
+    const hex = (token: keyof typeof theme.colors): string => WANOIRO_HEX[theme.colors[token]];
+    // The [colors] table alone: [colors.tab_bar] has a background of its own.
+    const colorsTable = toml.split("\n[colors.tab_bar]")[0] ?? "";
+    const list = (key: string): readonly string[] =>
+      [
+        ...(colorsTable.match(new RegExp(`^${key} = .*$`, "m"))?.[0] ?? "").matchAll(
+          /#[0-9a-f]{6}/g,
+        ),
+      ].map((m) => m[0]);
+
+    test(`${theme.id} が名前と地・文字の色を持つ`, () => {
+      assert.ok(toml.includes(`name = "wanoiro-${theme.id}"`));
+      assert.match(colorsTable, new RegExp(`^foreground = "${hex("foreground")}"$`, "m"));
+      assert.match(colorsTable, new RegExp(`^background = "${hex("background")}"$`, "m"));
+    });
+
+    test(`${theme.id} の ansi と brights が8色ずつで、赤・緑・黄が状態のトークン`, () => {
+      for (const key of ["ansi", "brights"]) {
+        const colors = list(key);
+        assert.equal(colors.length, 8, key);
+        assert.deepEqual(colors.slice(1, 4), [hex("error"), hex("success"), hex("warning")]);
       }
     });
   }

@@ -8,5 +8,5 @@ export const toKebab = (token: WanoiroThemeToken): string =>
 /** Token name for formats that split on hyphens or spaces, such as Starship styles. */
 export const toSnake = (token: WanoiroThemeToken): string => toKebab(token).replaceAll("-", "_");
 
-/** Name of a theme in tools that list themes by name, such as Neovim and Starship. */
+/** Name of a theme in tools that list themes by name, such as Neovim, Starship and WezTerm. */
 export const toThemeName = (theme: WanoiroTheme): string => `${PREFIX}-${theme.id}`;

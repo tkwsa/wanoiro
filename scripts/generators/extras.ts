@@ -6,8 +6,8 @@ import { toWezterm } from "./wezterm.ts";
 
 /**
  * Files for tools that read them from the repository rather than from npm: Neovim loads colors/
- * from the plugin's root, and the Starship palettes and WezTerm color schemes are copied by hand. They are committed, and
- * tests/extras.test.ts checks that they match the generators.
+ * from the plugin's root, and the Starship palettes and WezTerm color schemes are copied by hand.
+ * They are committed, and tests/extras.test.ts checks that they match the generators.
  */
 export const EXTRA_FILES: ReadonlyMap<string, string> = new Map([
   ...WANOIRO_THEMES.map((t) => [`colors/${toThemeName(t)}.lua`, toNeovim(t)] as const),

@@ -276,7 +276,7 @@ Each theme is a color scheme named `wanoiro-<theme>`. Pick one in `wezterm.lua`:
 config.color_scheme = "wanoiro-sumi"
 ```
 
-Red, green and yellow in the ANSI palette are the theme's `error`, `success` and `warning`. No token stands for blue, magenta and cyan, so these come from fixed colors, one set for dark themes and one for light. The tab bar colors apply to the retro tab bar (`use_fancy_tab_bar = false`).
+Red, green and yellow in the ANSI palette are the theme's `error`, `success` and `warning`. No token stands for blue, magenta and cyan, so these come from fixed colors, one set for dark themes and one for light. With the default fancy tab bar, the title bar behind the tabs takes its color from `window_frame`, which a color scheme does not set. Set `config.window_frame` yourself, or use the retro tab bar (`use_fancy_tab_bar = false`) to color the whole bar.
 
 ## Development
 

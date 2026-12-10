@@ -146,13 +146,19 @@ describe("toWezterm", () => {
   for (const theme of WANOIRO_THEMES) {
     const toml = toWezterm(theme);
     const hex = (token: keyof typeof theme.colors): string => WANOIRO_HEX[theme.colors[token]];
+    // The [colors] table alone: [colors.tab_bar] has a background of its own.
+    const colorsTable = toml.split("\n[colors.tab_bar]")[0] ?? "";
     const list = (key: string): readonly string[] =>
-      JSON.parse(toml.match(new RegExp(`^${key} = (\\[.*\\])$`, "m"))?.[1] ?? "[]");
+      [
+        ...(colorsTable.match(new RegExp(`^${key} = .*$`, "m"))?.[0] ?? "").matchAll(
+          /#[0-9a-f]{6}/g,
+        ),
+      ].map((m) => m[0]);
 
     test(`${theme.id} が名前と地・文字の色を持つ`, () => {
       assert.ok(toml.includes(`name = "wanoiro-${theme.id}"`));
-      assert.ok(toml.includes(`foreground = "${hex("foreground")}"`));
-      assert.ok(toml.includes(`background = "${hex("background")}"`));
+      assert.match(colorsTable, new RegExp(`^foreground = "${hex("foreground")}"$`, "m"));
+      assert.match(colorsTable, new RegExp(`^background = "${hex("background")}"$`, "m"));
     });
 
     test(`${theme.id} の ansi と brights が8色ずつで、赤・緑・黄が状態のトークン`, () => {

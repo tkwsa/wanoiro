@@ -4,7 +4,7 @@ import { describe, test } from "node:test";
 import { EXTRA_FILES } from "../scripts/generators/extras.ts";
 
 const ROOT = new URL("../", import.meta.url);
-const EXTRA_DIRS = ["colors", "extras/starship", "extras/wezterm"];
+const EXTRA_DIRS = ["colors", "extras/starship", "extras/tmux", "extras/wezterm"];
 
 describe("コミット済みの生成物", () => {
   for (const [path, content] of EXTRA_FILES) {

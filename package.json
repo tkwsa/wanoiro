@@ -1,7 +1,7 @@
 {
   "name": "wanoiro",
   "version": "0.3.0",
-  "description": "Traditional Japanese colors and themes for CSS, SCSS, Tailwind CSS, Neovim, Starship and WezTerm",
+  "description": "Traditional Japanese colors and themes for CSS, SCSS, Tailwind CSS, Neovim, Starship, WezTerm and tmux",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -44,7 +44,8 @@
     "tailwindcss",
     "neovim",
     "starship",
-    "wezterm"
+    "wezterm",
+    "tmux"
   ],
   "engines": {
     "node": ">=18"

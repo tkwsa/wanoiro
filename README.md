@@ -10,7 +10,7 @@ A palette of traditional Japanese colors, from the lacquer black of urushi ware 
 
 The colors are grouped into five palettes by role, each named after a scene from Japanese nature, so they work together in UI design, syntax highlighting and illustration. Five themes built on them assign the colors to semantic tokens such as `background`, `accent` and `keyword`.
 
-The colors and themes are available as CSS custom properties, SCSS, JavaScript / TypeScript, JSON and Tailwind CSS, and the themes also come as Neovim colorschemes, Starship palettes and WezTerm color schemes.
+The colors and themes are available as CSS custom properties, SCSS, JavaScript / TypeScript, JSON and Tailwind CSS, and the themes also come as Neovim colorschemes, Starship palettes, WezTerm color schemes and tmux configs.
 
 > wanoiro is in an early stage. Color values and usage guidelines may change before 1.0.
 
@@ -50,7 +50,7 @@ Themes favor the look of traditional color combinations over contrast, and do no
 
 ## Installation and usage
 
-CSS, SCSS, JavaScript / TypeScript, JSON and Tailwind CSS come from the npm package. Neovim, Starship and WezTerm read their files from this repository.
+CSS, SCSS, JavaScript / TypeScript, JSON and Tailwind CSS come from the npm package. Neovim, Starship, WezTerm and tmux read their files from this repository.
 
 ### CSS custom properties
 
@@ -278,6 +278,44 @@ config.color_scheme = "wanoiro-sumi"
 
 Red, green and yellow in the ANSI palette are the theme's `error`, `success` and `warning`. No token stands for blue, magenta and cyan, so these come from fixed colors, one set for dark themes and one for light. With the default fancy tab bar, the title bar behind the tabs takes its color from `window_frame`, which a color scheme does not set. Set `config.window_frame` yourself, or use the retro tab bar (`use_fancy_tab_bar = false`) to color the whole bar.
 
+### tmux
+
+**Install**
+
+Requires [tmux](https://github.com/tmux/tmux) 3.2 or later. Each theme is a config file in [`extras/tmux/`](extras/tmux). Put the files in `~/.config/tmux`:
+
+```sh
+mkdir -p ~/.config/tmux
+for theme in sumi kasumi homura minori komorebi; do
+  curl -fsSL -o ~/.config/tmux/wanoiro-$theme.conf \
+    https://raw.githubusercontent.com/tkwsa/wanoiro/main/extras/tmux/wanoiro-$theme.conf
+done
+```
+
+Running it again overwrites the files with the latest ones.
+
+**Use**
+
+Load one from `tmux.conf`, then reload `tmux.conf` with `tmux source-file` or restart tmux:
+
+```tmux
+source-file ~/.config/tmux/wanoiro-sumi.conf
+```
+
+It sets the status line, window list, pane borders and numbers, messages, copy mode and clock. It does not change `status-left`, `status-right` or the window formats. Every token is stored in a user option named `@wanoiro-<token>`, kebab-case like `@wanoiro-on-accent`, so your own formats can use the theme's colors:
+
+```tmux
+set -g status-left "#[fg=#{@wanoiro-on-accent},bg=#{@wanoiro-accent},bold] #S #[default] "
+```
+
+The colors are 24-bit hex values. If tmux does not know that the outer terminal supports them, it rounds them to the nearest of 256 colors, and the dark grounds shift. Tell tmux with `terminal-features`, using the `TERM` of the outer terminal:
+
+```tmux
+set -as terminal-features ",xterm-256color:RGB"
+```
+
+Load the theme before the lines that change styles, so your own settings win. Use the same theme in your terminal, such as the WezTerm color scheme, so the panes and the status line match.
+
 ## Development
 
 Every format is generated from [`src/color.ts`](src/color.ts), [`src/palette.ts`](src/palette.ts) and [`src/theme.ts`](src/theme.ts), the single source of the colors, palettes and themes.
@@ -285,7 +323,7 @@ Every format is generated from [`src/color.ts`](src/color.ts), [`src/palette.ts`
 ```sh
 pnpm install
 pnpm build       # dist/: JS, type definitions, CSS, SCSS, JSON, Tailwind CSS
-pnpm build:extras # colors/ and extras/: Neovim colorschemes, Starship palettes and WezTerm color schemes, which are committed
+pnpm build:extras # colors/ and extras/: Neovim colorschemes, Starship palettes, WezTerm color schemes and tmux configs, which are committed
 pnpm typecheck
 pnpm check       # Biome format and lint
 pnpm test        # Color, palette and theme data, every generated format, and the public API

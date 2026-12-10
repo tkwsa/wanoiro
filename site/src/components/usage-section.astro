@@ -151,6 +151,25 @@ error_symbol = "[>](bold error)"`,
     ],
     samples: [`config.color_scheme = "wanoiro-sumi"`],
   },
+  {
+    id: "usage-tmux",
+    title: "tmux",
+    install: [
+      "Put the configs in ",
+      { code: "extras/tmux/" },
+      " into ",
+      { code: "~/.config/tmux" },
+      " and load one from ",
+      { code: "tmux.conf" },
+      ". Your formats can use the colors through ",
+      { code: "#{@wanoiro-<token>}" },
+      ".",
+    ],
+    samples: [
+      `source-file ~/.config/tmux/wanoiro-sumi.conf
+set -g status-left "#[fg=#{@wanoiro-on-accent},bg=#{@wanoiro-accent},bold] #S #[default] "`,
+    ],
+  },
 ];
 ---
 
@@ -158,8 +177,8 @@ error_symbol = "[>](bold error)"`,
   <h2>Usage</h2>
   <p class="lead">
     Every format is generated from a single source, so the values are always the same. CSS, SCSS,
-    JavaScript, JSON and Tailwind CSS come from the npm package; Neovim, Starship and WezTerm read
-    their files from <a href={REPO}>the repository</a>. Full instructions are in{" "}
+    JavaScript, JSON and Tailwind CSS come from the npm package; Neovim, Starship, WezTerm and tmux
+    read their files from <a href={REPO}>the repository</a>. Full instructions are in{" "}
     <a href={`${REPO}#installation-and-usage`}>the README</a>.
   </p>
   {FORMATS.map((f) => (

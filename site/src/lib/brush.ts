@@ -28,25 +28,26 @@ const BRUSH_SHAPES = {
 
 type BrushShape = keyof typeof BRUSH_SHAPES;
 
-const brushMask = (shape: BrushShape, seed: number): string => {
+function brushMask(shape: BrushShape, seed: number): string {
   const { width, body, core } = BRUSH_SHAPES[shape];
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} 200' preserveAspectRatio='none'><defs>${core}<filter id='r' x='-10%' y='-10%' width='120%' height='120%'><feTurbulence type='fractalNoise' baseFrequency='0.014 0.07' numOctaves='3' seed='${seed}'/><feDisplacementMap in='SourceGraphic' scale='22' xChannelSelector='R' yChannelSelector='G'/></filter><filter id='s' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.006 0.32' numOctaves='2' seed='${seed + 50}'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 9 0 0 0 -4.1'/></filter><mask id='m'><rect width='${width}' height='200' fill='url(#g)'/><rect width='${width}' height='200' filter='url(#s)'/></mask></defs><g filter='url(#r)'>${body}</g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-};
+}
 
 /**
  * Brush masks as custom properties on :root, so each data URI is emitted once and components
  * pick one with `var(--brush-*)` instead of sharing selectors across component boundaries
  */
-export const brushTokens = (): string => {
+export function brushTokens(): string {
   const tokens = [`--brush-bar:${brushMask("bar", 42)}`];
   for (let i = 0; i < BRUSH_VARIANTS; i++) {
     tokens.push(`--brush-stroke-${i}:${brushMask("stroke", i + 1)}`);
     tokens.push(`--brush-dab-${i}:${brushMask("dab", i + 11)}`);
   }
   return `:root{${tokens.join(";")}}`;
-};
+}
 
 /** The mask for the swatch at the given position; neighbors get different variants */
-export const brushVar = (shape: Exclude<BrushShape, "bar">, index: number): string =>
-  `var(--brush-${shape}-${index % BRUSH_VARIANTS})`;
+export function brushVar(shape: Exclude<BrushShape, "bar">, index: number): string {
+  return `var(--brush-${shape}-${index % BRUSH_VARIANTS})`;
+}

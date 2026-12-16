@@ -32,7 +32,9 @@ import { colorsOf } from "../lib/palette";
       The usage notes are recommendations, not rules. Click any swatch to copy its hex value.
     </p>
     <OverviewBar />
-    {WANOIRO_PALETTES.map((p) => <PaletteSection palette={p} colors={colorsOf(p.id)} />)}
+    {WANOIRO_PALETTES.map(function (p) {
+      return <PaletteSection palette={p} colors={colorsOf(p.id)} />;
+    })}
     <ThemeSection />
     <UsageSection />
   </main>

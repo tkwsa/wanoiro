@@ -6,7 +6,9 @@ import { WANOIRO_PALETTES } from "wanoiro";
   <img class="logo" src="/icon-192.png" width="32" height="32" alt="">
   <b>wanoiro</b>
   <nav>
-    {WANOIRO_PALETTES.map((p) => <a href={`#${p.id}`}>{p.name}</a>)}
+    {WANOIRO_PALETTES.map(function (p) {
+      return <a href={`#${p.id}`}>{p.name}</a>;
+    })}
     <a href="#themes">Themes</a>
     <a href="#usage">Usage</a>
   </nav>

@@ -1,0 +1,72 @@
+---
+import type { WanoiroTheme } from "wanoiro";
+import { tokenProperty } from "../lib/theme";
+
+type Props = {
+  theme: WanoiroTheme;
+};
+
+const { theme: t } = Astro.props;
+---
+
+<details>
+  <summary>Tokens</summary>
+  <dl>
+    {Object.entries(t.colors).map(function ([token, id]) {
+      return (
+        <div>
+          <dt>
+            <span class="chip" style={`background: var(--wanoiro-${tokenProperty(token)})`} />
+            <code>{token}</code>
+          </dt>
+          <dd>
+            <a href={`#${id}`}>
+              <code>{id}</code>
+            </a>
+          </dd>
+        </div>
+      );
+    })}
+  </dl>
+</details>
+
+<style>
+  summary {
+    cursor: pointer;
+    color: var(--wanoiro-muted);
+    font-size: 14px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 4px 16px;
+    margin: 10px 0 0;
+    font-size: 13px;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  dd {
+    margin: 0;
+  }
+  dd a {
+    color: var(--wanoiro-muted);
+  }
+  .chip {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid var(--wanoiro-border);
+  }
+  summary:focus-visible {
+    outline: 3px solid var(--wanoiro-accent);
+    outline-offset: 2px;
+  }
+</style>

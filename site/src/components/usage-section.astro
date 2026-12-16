@@ -1,176 +1,9 @@
 ---
-import { WANOIRO_HEX } from "wanoiro";
-import pkg from "../../../package.json";
+import { NPM_FORMATS } from "../lib/usage-npm";
+import { TOOL_FORMATS } from "../lib/usage-tools";
 
-const PINNED = pkg.version.split(".").slice(0, 2).join(".");
 const REPO = "https://github.com/tkwsa/wanoiro";
-
-type Format = {
-  id: string;
-  title: string;
-  /** Short install note: plain text, with code parts in their own objects */
-  install: readonly (string | { readonly code: string })[];
-  samples: readonly string[];
-};
-
-const FORMATS: readonly Format[] = [
-  {
-    id: "usage-css",
-    title: "CSS custom properties",
-    install: [
-      { code: "npm install wanoiro" },
-      ", or without a bundler load ",
-      { code: `https://cdn.jsdelivr.net/npm/wanoiro@${PINNED}/dist/wanoiro.css` },
-      ".",
-    ],
-    samples: [
-      `@import "wanoiro/css";
-
-.button {
-  background: var(--wanoiro-shuiro);
-  color: var(--wanoiro-shikkoku);
-}`,
-      `<html data-wanoiro-theme="sumi">`,
-      `body {
-  background: var(--wanoiro-background);
-  color: var(--wanoiro-foreground);
-}`,
-    ],
-  },
-  {
-    id: "usage-scss",
-    title: "SCSS",
-    install: [
-      { code: "npm install wanoiro" },
-      ". With the Sass compiler alone, write ",
-      { code: '@use "pkg:wanoiro/scss"' },
-      " and pass ",
-      { code: "--pkg-importer=node" },
-      ".",
-    ],
-    samples: [
-      `@use "sass:map";
-@use "wanoiro/scss" as *;
-
-.link { color: $wanoiro-asagiiro; }
-.panel { background: map.get($wanoiro-theme-sumi, "surface"); }`,
-    ],
-  },
-  {
-    id: "usage-js",
-    title: "JavaScript / TypeScript",
-    install: [{ code: "npm install wanoiro" }, ". ESM only, with type definitions."],
-    samples: [
-      `import { WANOIRO_HEX, WANOIRO_THEMES } from "wanoiro";
-
-WANOIRO_HEX.aiiro; // "${WANOIRO_HEX.aiiro}"
-
-// Themes map tokens to color ids; look up the hex in WANOIRO_HEX.
-const sumi = WANOIRO_THEMES.find((theme) => theme.id === "sumi");
-sumi && WANOIRO_HEX[sumi.colors.accent]; // "${WANOIRO_HEX.shuiro}"`,
-    ],
-  },
-  {
-    id: "usage-json",
-    title: "JSON",
-    install: [
-      { code: "npm install wanoiro" },
-      ". Import attributes need Node.js 18.20 or 20.10 and later.",
-    ],
-    samples: [
-      `import colors from "wanoiro/json" with { type: "json" };
-import themes from "wanoiro/json/themes" with { type: "json" };`,
-    ],
-  },
-  {
-    id: "usage-tailwind",
-    title: "Tailwind CSS",
-    install: [
-      "Requires Tailwind CSS v4. ",
-      { code: "npm install wanoiro" },
-      ", then import it after Tailwind CSS.",
-    ],
-    samples: [
-      `@import "tailwindcss";
-@import "wanoiro/tailwind";`,
-      `<html data-wanoiro-theme="sumi">
-  <body class="bg-background text-foreground">
-    <button class="bg-accent text-on-accent">Save</button>
-  </body>
-</html>`,
-    ],
-  },
-  {
-    id: "usage-neovim",
-    title: "Neovim",
-    install: [
-      "The repository is a Neovim plugin. Install it with your plugin manager, such as lazy.nvim.",
-    ],
-    samples: [
-      `{
-  "tkwsa/wanoiro",
-  lazy = false,
-  priority = 1000,
-  config = function()
-    vim.cmd.colorscheme("wanoiro-sumi")
-  end,
-}`,
-    ],
-  },
-  {
-    id: "usage-starship",
-    title: "Starship",
-    install: [
-      "Append the palettes in ",
-      { code: "extras/starship/wanoiro.toml" },
-      " to your ",
-      { code: "starship.toml" },
-      " once, then pick one with ",
-      { code: "palette" },
-      " before any table.",
-    ],
-    samples: [
-      `palette = "wanoiro-sumi"
-
-[character]
-success_symbol = "[>](bold accent)"
-error_symbol = "[>](bold error)"`,
-    ],
-  },
-  {
-    id: "usage-wezterm",
-    title: "WezTerm",
-    install: [
-      "Put the color schemes in ",
-      { code: "extras/wezterm/" },
-      " into ",
-      { code: "~/.config/wezterm/colors" },
-      ", then pick one in ",
-      { code: "wezterm.lua" },
-      ".",
-    ],
-    samples: [`config.color_scheme = "wanoiro-sumi"`],
-  },
-  {
-    id: "usage-tmux",
-    title: "tmux",
-    install: [
-      "Put the configs in ",
-      { code: "extras/tmux/" },
-      " into ",
-      { code: "~/.config/tmux" },
-      " and load one from ",
-      { code: "tmux.conf" },
-      ". Your formats can use the colors through ",
-      { code: "#{@wanoiro-<token>}" },
-      ".",
-    ],
-    samples: [
-      `source-file ~/.config/tmux/wanoiro-sumi.conf
-set -g status-left "#[fg=#{@wanoiro-on-accent},bg=#{@wanoiro-accent},bold] #S #[default] "`,
-    ],
-  },
-];
+const FORMATS = [...NPM_FORMATS, ...TOOL_FORMATS];
 ---
 
 <section id="usage">
@@ -181,17 +14,21 @@ set -g status-left "#[fg=#{@wanoiro-on-accent},bg=#{@wanoiro-accent},bold] #S #[
     read their files from <a href={REPO}>the repository</a>. Full instructions are in{" "}
     <a href={`${REPO}#installation-and-usage`}>the README</a>.
   </p>
-  {FORMATS.map((f) => (
-    <div class="format" id={f.id}>
-      <h3>{f.title}</h3>
-      <p class="install">
-        {f.install.map((part) => (typeof part === "string" ? part : <code>{part.code}</code>))}
-      </p>
-      {f.samples.map((code) => (
-        <pre set:text={code} />
-      ))}
-    </div>
-  ))}
+  {FORMATS.map(function (f) {
+    return (
+      <div class="format" id={f.id}>
+        <h3>{f.title}</h3>
+        <p class="install">
+          {f.install.map(function (part) {
+            return typeof part === "string" ? part : <code>{part.code}</code>;
+          })}
+        </p>
+        {f.samples.map(function (code) {
+          return <pre set:text={code} />;
+        })}
+      </div>
+    );
+  })}
 </section>
 
 <style>

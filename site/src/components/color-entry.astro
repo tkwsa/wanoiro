@@ -1,0 +1,65 @@
+---
+import type { WanoiroColor } from "wanoiro";
+import { rgbOf } from "../lib/color";
+import ColorSwatch from "./color-swatch.astro";
+
+type Props = {
+  color: WanoiroColor;
+  index: number;
+};
+
+const { color: c, index } = Astro.props;
+---
+
+<article class="entry" id={c.id}>
+  <ColorSwatch color={c} index={index} variant="dot" />
+  <div>
+    <h3>
+      <code>{c.id}</code> <span class="mean">{c.meaning}</span>
+    </h3>
+    <p class="codes">
+      <span>{c.hex}</span>
+      <span>rgb({rgbOf(c.hex).join(", ")})</span>
+    </p>
+    <p class="sum">{c.summary}</p>
+    <p>{c.usage}</p>
+  </div>
+</article>
+
+<style>
+  .mean {
+    color: var(--mute);
+    font-size: 15px;
+    font-weight: 400;
+  }
+  h3 code {
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .entry:last-child {
+    border-bottom: 0;
+  }
+  .codes {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px;
+    color: var(--mute);
+    margin: 2px 0 6px;
+  }
+  .entry p {
+    margin: 0 0 4px;
+    max-width: 68ch;
+  }
+  .sum {
+    font-weight: 500;
+  }
+</style>

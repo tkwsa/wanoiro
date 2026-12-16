@@ -1,0 +1,70 @@
+---
+import { codeOf } from "../lib/theme";
+
+type Props = {
+  themeId: string;
+};
+
+const { themeId } = Astro.props;
+---
+
+<pre class="code">
+  <code>
+    {codeOf(themeId).map(function (line) {
+  return (
+    <span class:list={["line", { sel: line.selected }]}>
+      {line.tokens.map(function ([cls, text]) {
+        return <span class={cls || undefined}>{text}</span>;
+      })}
+    </span>
+  );
+})}
+  </code>
+</pre>
+
+<style>
+  .code {
+    background: var(--wanoiro-surface);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    margin: 0 0 16px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    font-variant-ligatures: none;
+  }
+  .c {
+    color: var(--wanoiro-comment);
+    font-style: italic;
+  }
+  .k {
+    color: var(--wanoiro-keyword);
+  }
+  .f {
+    color: var(--wanoiro-function);
+  }
+  .t {
+    color: var(--wanoiro-type);
+  }
+  .n {
+    color: var(--wanoiro-number);
+  }
+  .s {
+    color: var(--wanoiro-string);
+  }
+  /* The markup is indented for readability: collapse that whitespace and keep only the tokens' own */
+  .code,
+  .code code {
+    white-space: normal;
+  }
+  .line {
+    display: block;
+  }
+  .line > span {
+    white-space: pre;
+  }
+  .sel {
+    background: var(--wanoiro-selection);
+  }
+</style>

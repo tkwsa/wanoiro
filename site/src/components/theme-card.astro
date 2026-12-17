@@ -1,0 +1,58 @@
+---
+import type { WanoiroTheme } from "wanoiro";
+import ThemeCode from "./theme-code.astro";
+import ThemeSampleUi from "./theme-sample-ui.astro";
+import ThemeTokens from "./theme-tokens.astro";
+
+type Props = {
+  theme: WanoiroTheme;
+};
+
+const { theme: t } = Astro.props;
+---
+
+<article class="theme" id={`theme-${t.id}`} data-wanoiro-theme={t.id}>
+  <div class="head">
+    <h3>
+      {t.name} <span class="mean">{t.meaning}</span>
+    </h3>
+    <span class="badge">{t.appearance}</span>
+  </div>
+  <p class="desc">{t.description}</p>
+  <ThemeCode themeId={t.id} />
+  <ThemeSampleUi theme={t} />
+  <ThemeTokens theme={t} />
+</article>
+
+<style>
+  .theme {
+    background: var(--wanoiro-background);
+    color: var(--wanoiro-foreground);
+    border: 1px solid var(--wanoiro-border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .mean {
+    color: var(--wanoiro-muted);
+    font-size: 15px;
+    font-weight: 400;
+  }
+  .badge {
+    font-size: 12px;
+    color: var(--wanoiro-muted);
+    border: 1px solid var(--wanoiro-border);
+    border-radius: 999px;
+    padding: 0 8px;
+  }
+  .desc {
+    color: var(--wanoiro-muted);
+    margin: 4px 0 16px;
+    font-size: 15px;
+  }
+</style>

@@ -5,18 +5,26 @@
   const toast = document.getElementById("toast");
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const show = (text: string): void => {
-    if (!toast) return;
+  function show(text: string): void {
+    if (!toast) {
+      return;
+    }
     toast.textContent = text;
     toast.classList.add("on");
     clearTimeout(timer);
-    timer = setTimeout(() => toast.classList.remove("on"), 1400);
-  };
+    timer = setTimeout(function () {
+      toast.classList.remove("on");
+    }, 1400);
+  }
 
-  document.addEventListener("click", async (e) => {
-    if (!(e.target instanceof Element)) return;
+  document.addEventListener("click", async function (e) {
+    if (!(e.target instanceof Element)) {
+      return;
+    }
     const value = e.target.closest<HTMLElement>("[data-copy]")?.dataset.copy;
-    if (!value) return;
+    if (!value) {
+      return;
+    }
     try {
       await navigator.clipboard.writeText(value);
       show(`Copied ${value}`);

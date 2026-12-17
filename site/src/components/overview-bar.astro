@@ -7,22 +7,26 @@ const half = Math.ceil(count / 2);
 ---
 
 <div class="overview" style={`--count:${count};--half:${half}`}>
-  {WANOIRO_COLORS.map((c) => (
-    <button
-      type="button"
-      style={`background:${c.hex}`}
-      data-copy={c.hex}
-      aria-label={`Copy ${c.id} ${c.hex}`}
-      title={`${c.id} ${c.hex}`}
-    />
-  ))}
+  {WANOIRO_COLORS.map(function (c) {
+    return (
+      <button
+        type="button"
+        style={`background:${c.hex}`}
+        data-copy={c.hex}
+        aria-label={`Copy ${c.id} ${c.hex}`}
+        title={`${c.id} ${c.hex}`}
+      />
+    );
+  })}
 </div>
 <p class="legend">
-  {WANOIRO_PALETTES.map((p) => (
-    <a href={`#${p.id}`}>
-      {p.name}: {colorsOf(p.id).length} colors
-    </a>
-  ))}
+  {WANOIRO_PALETTES.map(function (p) {
+    return (
+      <a href={`#${p.id}`}>
+        {p.name}: {colorsOf(p.id).length} colors
+      </a>
+    );
+  })}
 </p>
 
 <style>

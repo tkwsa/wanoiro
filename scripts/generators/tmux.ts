@@ -34,25 +34,36 @@ const COLOURS = [
 ] as const satisfies readonly (readonly [string, WanoiroThemeToken])[];
 
 /** Name of the user option holding a token's color, read in formats as #{@wanoiro-on-accent}. */
-export const toTmuxOption = (token: WanoiroThemeToken): string => `@${PREFIX}-${toKebab(token)}`;
+export function toTmuxOption(token: WanoiroThemeToken): string {
+  return `@${PREFIX}-${toKebab(token)}`;
+}
 
 /**
  * tmux config, one file per theme, loaded with `source-file`. It sets the built-in styles and
  * stores every token in a user option, so status-left and status-right can use the colors.
  */
-export const toTmux = (theme: WanoiroTheme): string => {
-  const hex = (token: WanoiroThemeToken): string => WANOIRO_HEX[theme.colors[token]];
-  const style = ([fg, bg, ...attrs]: Style): string =>
-    [`fg=${hex(fg)}`, ...(bg ? [`bg=${hex(bg)}`] : []), ...attrs].join(",");
+export function toTmux(theme: WanoiroTheme): string {
+  function hex(token: WanoiroThemeToken): string {
+    return WANOIRO_HEX[theme.colors[token]];
+  }
+  function style([fg, bg, ...attrs]: Style): string {
+    return [`fg=${hex(fg)}`, ...(bg ? [`bg=${hex(bg)}`] : []), ...attrs].join(",");
+  }
   return [
     "# Generated from wanoiro (scripts/build-extras.ts). Do not edit by hand.",
     `# Load it from tmux.conf with \`source-file ~/.config/tmux/${toThemeName(theme)}.conf\`.`,
     "",
     `# Token colors, for your own formats: #[fg=#{${toTmuxOption("accent")}}]`,
-    ...WANOIRO_THEME_TOKENS.map((token) => `set -g ${toTmuxOption(token)} "${hex(token)}"`),
+    ...WANOIRO_THEME_TOKENS.map(function (token) {
+      return `set -g ${toTmuxOption(token)} "${hex(token)}"`;
+    }),
     "",
-    ...STYLES.map(([option, s]) => `set -g ${option} "${style(s)}"`),
-    ...COLOURS.map(([option, token]) => `set -g ${option} "${hex(token)}"`),
+    ...STYLES.map(function ([option, s]) {
+      return `set -g ${option} "${style(s)}"`;
+    }),
+    ...COLOURS.map(function ([option, token]) {
+      return `set -g ${option} "${hex(token)}"`;
+    }),
     "",
   ].join("\n");
-};
+}

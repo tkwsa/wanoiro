@@ -3,11 +3,11 @@ import { EXTRA_FILES } from "./generators/extras.ts";
 
 const ROOT = new URL("../", import.meta.url);
 
-await Promise.all(
-  [...EXTRA_FILES].map(async ([path, content]) => {
-    const url = new URL(path, ROOT);
-    await mkdir(new URL("./", url), { recursive: true });
-    await writeFile(url, content);
-  }),
-);
+async function writeExtra([path, content]: readonly [string, string]): Promise<void> {
+  const url = new URL(path, ROOT);
+  await mkdir(new URL("./", url), { recursive: true });
+  await writeFile(url, content);
+}
+
+await Promise.all([...EXTRA_FILES].map(writeExtra));
 console.log(`Generated ${EXTRA_FILES.size} files`);

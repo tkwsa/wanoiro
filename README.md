@@ -24,7 +24,7 @@ The colors and themes are available as CSS custom properties, SCSS, JavaScript /
 | Minori   | Harvest                 | Highlights, pending states and warm secondary accents         | `azukiiro` `tanpopoiro` `yamabukiiro` `oudoiro` `kitsuneiro` `torinokoiro`                       |
 | Komorebi | Sunlight through leaves | Primary accents, success states and links                     | `ruriiro` `matchairo` `asagiiro` `wakakusairo` `uguisuiro` `fukamidori` `sumireiro`              |
 
-Each color is named by its romanized traditional name, such as `aiiro` for indigo. Hex values, meanings and usage notes for every color are in [`src/color.ts`](src/color.ts), and the palette descriptions are in [`src/palette.ts`](src/palette.ts).
+Each color is named by its romanized traditional name, such as `aiiro` for indigo. Hex values, meanings and usage notes for every color are in [`src/colors/`](src/colors/), one file per palette, and the palette descriptions are in [`src/palette.ts`](src/palette.ts).
 
 ## Themes
 
@@ -46,7 +46,7 @@ Tokens:
 - States: `error` `warning` `success` `info`
 - Syntax: `keyword` `string` `function` `number` `type`
 
-Themes favor the look of traditional color combinations over contrast, and do not guarantee WCAG contrast ratios. The full assignments are in [`src/theme.ts`](src/theme.ts).
+Themes favor the look of traditional color combinations over contrast, and do not guarantee WCAG contrast ratios. The full assignments are in [`src/themes/`](src/themes/), one file per theme.
 
 ## Installation and usage
 

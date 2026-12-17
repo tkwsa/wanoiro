@@ -26,24 +26,32 @@ const TABS = [
  * `color_scheme_dirs` (by default `~/.config/wezterm/colors`) and lists it under
  * `metadata.name`. Expects theme ids matching /^[a-z]+$/; tests/theme.test.ts checks this.
  */
-export const toWezterm = (theme: WanoiroTheme): string => {
+export function toWezterm(theme: WanoiroTheme): string {
   const name = toThemeName(theme);
   const dark = theme.appearance === "dark";
-  const hex = (token: WanoiroThemeToken): string => WANOIRO_HEX[theme.colors[token]];
+  function hex(token: WanoiroThemeToken): string {
+    return WANOIRO_HEX[theme.colors[token]];
+  }
   // Black and white follow the ground and text. Bright black is the gray that shells use for
   // hints and suggestions; red, green and yellow are the state tokens.
-  const ansi = (bright: boolean): readonly string[] => [
-    hex(bright ? "muted" : dark ? "surface" : "foreground"),
-    hex("error"),
-    hex("success"),
-    hex("warning"),
-    FIXED_HUES[theme.appearance].blue,
-    FIXED_HUES[theme.appearance].magenta,
-    CYAN,
-    hex(dark ? "foreground" : bright ? "background" : "surface"),
-  ];
-  const quoted = (value: string): string => `"${value}"`;
-  const entry = (key: string, token: WanoiroThemeToken): string => `${key} = ${quoted(hex(token))}`;
+  function ansi(bright: boolean): readonly string[] {
+    return [
+      hex(bright ? "muted" : dark ? "surface" : "foreground"),
+      hex("error"),
+      hex("success"),
+      hex("warning"),
+      FIXED_HUES[theme.appearance].blue,
+      FIXED_HUES[theme.appearance].magenta,
+      CYAN,
+      hex(dark ? "foreground" : bright ? "background" : "surface"),
+    ];
+  }
+  function quoted(value: string): string {
+    return `"${value}"`;
+  }
+  function entry(key: string, token: WanoiroThemeToken): string {
+    return `${key} = ${quoted(hex(token))}`;
+  }
   return [
     "# Generated from wanoiro (scripts/build-extras.ts). Do not edit by hand.",
     `# Put this file in ~/.config/wezterm/colors and set config.color_scheme = "${name}".`,
@@ -68,12 +76,9 @@ export const toWezterm = (theme: WanoiroTheme): string => {
     "",
     "[colors.tab_bar]",
     entry("background", "surface"),
-    ...TABS.flatMap(([section, bg, fg]) => [
-      "",
-      `[colors.tab_bar.${section}]`,
-      entry("bg_color", bg),
-      entry("fg_color", fg),
-    ]),
+    ...TABS.flatMap(function ([section, bg, fg]) {
+      return ["", `[colors.tab_bar.${section}]`, entry("bg_color", bg), entry("fg_color", fg)];
+    }),
     "",
   ].join("\n");
-};
+}

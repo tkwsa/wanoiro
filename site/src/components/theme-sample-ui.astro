@@ -1,0 +1,67 @@
+---
+import type { WanoiroTheme } from "wanoiro";
+
+type Props = {
+  theme: WanoiroTheme;
+};
+
+const { theme: t } = Astro.props;
+---
+
+<div class="actions">
+  <span class="button" aria-hidden="true"> Save theme </span>
+  <a class="link" href={`#${t.id}`}> Open the {t.name} palette </a>
+</div>
+<ul class="states">
+  <li class="error">error</li>
+  <li class="warning">warning</li>
+  <li class="success">success</li>
+  <li class="info">info</li>
+</ul>
+
+<style>
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    font-size: 14px;
+  }
+  .button {
+    background: var(--wanoiro-accent);
+    color: var(--wanoiro-on-accent);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-weight: 500;
+  }
+  .link {
+    color: var(--wanoiro-secondary);
+    text-decoration: underline;
+  }
+  .states {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 14px;
+    font-size: 13px;
+  }
+  .states li {
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 0 8px;
+  }
+  .error {
+    color: var(--wanoiro-error);
+  }
+  .warning {
+    color: var(--wanoiro-warning);
+  }
+  .success {
+    color: var(--wanoiro-success);
+  }
+  .info {
+    color: var(--wanoiro-info);
+  }
+</style>
